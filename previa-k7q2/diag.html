@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>diag</title><pre id="s">...</pre>
+<script>
+const out=document.getElementById('s');const log=t=>out.textContent+="\n"+t;
+const urls={
+ photonDefault:"https://photon.komoot.io/api/?q=avenida%20oceanica%20salvador&lang=default&limit=8&bbox=-74.1,-33.9,-28.6,5.4",
+ photonPt:"https://photon.komoot.io/api/?q=avenida%20oceanica%20salvador&lang=pt&limit=8",
+ photonSemBbox:"https://photon.komoot.io/api/?q=avenida%20oceanica%20salvador&limit=8",
+ ibge:"https://servicodados.ibge.gov.br/api/v1/localidades/estados",
+ overpass:"https://overpass-api.de/api/status",
+ osrm:"https://routing.openstreetmap.de/routed-foot/table/v1/foot/-38.5,-13.0;-38.51,-13.01?annotations=duration"
+};
+(async()=>{for(const[k,u]of Object.entries(urls)){try{const r=await fetch(u);const t=await r.text();log(k+" "+r.status+" "+t.slice(0,160).replace(/\s+/g," "))}catch(e){log(k+" ERRO "+e)}}log("fim")})();
+</script>
