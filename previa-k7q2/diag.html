@@ -1,4 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>diag</title><pre id="s">...</pre>
+<script src="../chave-mapa.js"></script>
 <script>
 const out=document.getElementById('s');const log=t=>out.textContent+="\n"+t;
 const urls={
@@ -7,6 +8,10 @@ const urls={
  photonSemBbox:"https://photon.komoot.io/api/?q=avenida%20oceanica%20salvador&limit=8",
  ibge:"https://servicodados.ibge.gov.br/api/v1/localidades/estados",
  overpass:"https://overpass-api.de/api/status",
+ mt:"https://api.maptiler.com/geocoding/avenida%20oceanica%20salvador.json?country=br&language=pt&limit=5&key="+(window.ORBE_CHAVE_MAPTILER||""),
+ kumi:"https://overpass.kumi.systems/api/interpreter?data=%5Bout%3Ajson%5D%3Bnode(1)%3Bout%3B",
+ coffee:"https://overpass.private.coffee/api/interpreter?data=%5Bout%3Ajson%5D%3Bnode(1)%3Bout%3B",
+ opInterp:"https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bnode(1)%3Bout%3B",
  osrm:"https://routing.openstreetmap.de/routed-foot/table/v1/foot/-38.5,-13.0;-38.51,-13.01?annotations=duration"
 };
 (async()=>{for(const[k,u]of Object.entries(urls)){try{const r=await fetch(u);const t=await r.text();log(k+" "+r.status+" "+t.slice(0,160).replace(/\s+/g," "))}catch(e){log(k+" ERRO "+e)}}log("fim")})();
