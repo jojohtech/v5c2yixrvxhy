@@ -8,7 +8,16 @@
    "m2": 110,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 11
+   "idade": 11,
+   "margem": 0.432,
+   "margem_alta": true,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 674,
+   "expansao": true,
+   "_giro": 0.113,
+   "_preco_rel": 1.19,
+   "_ritmo_rel": 1.26
   },
   "Vila Mariana": {
    "vendas": 11506,
@@ -17,7 +26,16 @@
    "m2": 125,
    "faixa_m2_mais": "120 a 200 m²",
    "faixa_valor_mais": "R$ 500 a 800 mil",
-   "idade": 19
+   "idade": 19,
+   "margem": 0.249,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 615,
+   "expansao": false,
+   "_giro": 0.091,
+   "_preco_rel": 1.02,
+   "_ritmo_rel": 1.11
   },
   "Moema": {
    "vendas": 8363,
@@ -26,7 +44,16 @@
    "m2": 130,
    "faixa_m2_mais": "mais de 200 m²",
    "faixa_valor_mais": "mais de R$ 1,5 milhão",
-   "idade": 22
+   "idade": 22,
+   "margem": 0.39,
+   "margem_alta": true,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 393,
+   "expansao": false,
+   "_giro": 0.086,
+   "_preco_rel": 1.08,
+   "_ritmo_rel": 1.0
   },
   "Tatuapé": {
    "vendas": 11843,
@@ -35,7 +62,16 @@
    "m2": 125,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 13
+   "idade": 13,
+   "margem": 0.277,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": true,
+   "unidades_novas": 255,
+   "expansao": false,
+   "_giro": 0.075,
+   "_preco_rel": 1.14,
+   "_ritmo_rel": 0.81
   },
   "Santana": {
    "vendas": 24273,
@@ -44,7 +80,16 @@
    "m2": 105,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 15
+   "idade": 15,
+   "margem": 0.173,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 668,
+   "expansao": false,
+   "_giro": 0.088,
+   "_preco_rel": 0.76,
+   "_ritmo_rel": 0.97
   },
   "Itaim Bibi": {
    "vendas": 10743,
@@ -53,7 +98,16 @@
    "m2": 145,
    "faixa_m2_mais": "mais de 200 m²",
    "faixa_valor_mais": "mais de R$ 1,5 milhão",
-   "idade": 35
+   "idade": 35,
+   "margem": 0.539,
+   "margem_alta": true,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 702,
+   "expansao": true,
+   "_giro": 0.092,
+   "_preco_rel": 1.16,
+   "_ritmo_rel": 1.15
   },
   "Centro": {
    "vendas": 18790,
@@ -62,7 +116,16 @@
    "m2": 70,
    "faixa_m2_mais": "50 a 80 m²",
    "faixa_valor_mais": "até R$ 300 mil",
-   "idade": 37
+   "idade": 37,
+   "margem": 0.237,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 444,
+   "expansao": false,
+   "_giro": 0.085,
+   "_preco_rel": 0.87,
+   "_ritmo_rel": 1.03
   },
   "Santo Amaro": {
    "vendas": 29808,
@@ -71,7 +134,16 @@
    "m2": 110,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 15
+   "idade": 15,
+   "margem": 0.345,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 659,
+   "expansao": false,
+   "_giro": 0.081,
+   "_preco_rel": 0.61,
+   "_ritmo_rel": 0.89
   },
   "Lapa": {
    "vendas": 10416,
@@ -80,7 +152,16 @@
    "m2": 135,
    "faixa_m2_mais": "120 a 200 m²",
    "faixa_valor_mais": "R$ 800 mil a 1,5 milhão",
-   "idade": 13
+   "idade": 13,
+   "margem": 0.381,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 405,
+   "expansao": false,
+   "_giro": 0.088,
+   "_preco_rel": 0.93,
+   "_ritmo_rel": 0.96
   },
   "Mooca": {
    "vendas": 7505,
@@ -89,7 +170,16 @@
    "m2": 105,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 13
+   "idade": 13,
+   "margem": 0.403,
+   "margem_alta": true,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 363,
+   "expansao": false,
+   "_giro": 0.092,
+   "_preco_rel": 1.01,
+   "_ritmo_rel": 1.02
   },
   "Penha": {
    "vendas": 17534,
@@ -98,7 +188,16 @@
    "m2": 90,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "até R$ 300 mil",
-   "idade": 12
+   "idade": 12,
+   "margem": 0.212,
+   "margem_alta": false,
+   "em_alta": true,
+   "caro_lento": false,
+   "unidades_novas": 691,
+   "expansao": true,
+   "_giro": 0.092,
+   "_preco_rel": 0.84,
+   "_ritmo_rel": 1.01
   },
   "Itaquera": {
    "vendas": 20347,
@@ -107,7 +206,16 @@
    "m2": 70,
    "faixa_m2_mais": "50 a 80 m²",
    "faixa_valor_mais": "até R$ 300 mil",
-   "idade": 14
+   "idade": 14,
+   "margem": 0.167,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 538,
+   "expansao": false,
+   "_giro": 0.073,
+   "_preco_rel": 0.71,
+   "_ritmo_rel": 1.04
   },
   "Jabaquara": {
    "vendas": 13700,
@@ -116,7 +224,16 @@
    "m2": 105,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 23
+   "idade": 23,
+   "margem": 0.199,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 264,
+   "expansao": false,
+   "_giro": 0.084,
+   "_preco_rel": 0.56,
+   "_ritmo_rel": 1.02
   },
   "Butantã": {
    "vendas": 21007,
@@ -125,7 +242,16 @@
    "m2": 120,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 17
+   "idade": 17,
+   "margem": 0.217,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 187,
+   "expansao": false,
+   "_giro": 0.077,
+   "_preco_rel": 0.49,
+   "_ritmo_rel": 0.89
   },
   "Perdizes": {
    "vendas": 19587,
@@ -134,7 +260,16 @@
    "m2": 120,
    "faixa_m2_mais": "120 a 200 m²",
    "faixa_valor_mais": "R$ 500 a 800 mil",
-   "idade": 22
+   "idade": 22,
+   "margem": 0.358,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 913,
+   "expansao": false,
+   "_giro": 0.092,
+   "_preco_rel": 1.07,
+   "_ritmo_rel": 1.04
   },
   "Ipiranga": {
    "vendas": 10047,
@@ -143,7 +278,16 @@
    "m2": 105,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 14
+   "idade": 14,
+   "margem": 0.291,
+   "margem_alta": false,
+   "em_alta": true,
+   "caro_lento": false,
+   "unidades_novas": 580,
+   "expansao": true,
+   "_giro": 0.093,
+   "_preco_rel": 0.79,
+   "_ritmo_rel": 1.08
   },
   "Vila Prudente": {
    "vendas": 15026,
@@ -152,7 +296,16 @@
    "m2": 100,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 12
+   "idade": 12,
+   "margem": 0.281,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 530,
+   "expansao": false,
+   "_giro": 0.084,
+   "_preco_rel": 0.87,
+   "_ritmo_rel": 0.94
   },
   "Campo Belo": {
    "vendas": 12517,
@@ -161,7 +314,16 @@
    "m2": 125,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 500 a 800 mil",
-   "idade": 11
+   "idade": 11,
+   "margem": 0.39,
+   "margem_alta": true,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 1022,
+   "expansao": true,
+   "_giro": 0.107,
+   "_preco_rel": 0.92,
+   "_ritmo_rel": 1.22
   },
   "Aclimação": {
    "vendas": 10146,
@@ -170,7 +332,16 @@
    "m2": 110,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "R$ 300 a 500 mil",
-   "idade": 40
+   "idade": 40,
+   "margem": 0.309,
+   "margem_alta": false,
+   "em_alta": false,
+   "caro_lento": false,
+   "unidades_novas": 322,
+   "expansao": false,
+   "_giro": 0.078,
+   "_preco_rel": 1.14,
+   "_ritmo_rel": 1.01
   },
   "Freguesia do Ó": {
    "vendas": 16226,
@@ -179,7 +350,17 @@
    "m2": 90,
    "faixa_m2_mais": "80 a 120 m²",
    "faixa_valor_mais": "até R$ 300 mil",
-   "idade": 13
+   "idade": 13,
+   "margem": 0.225,
+   "margem_alta": false,
+   "em_alta": true,
+   "caro_lento": false,
+   "unidades_novas": 412,
+   "expansao": false,
+   "_giro": 0.09,
+   "_preco_rel": 0.59,
+   "_ritmo_rel": 0.91
   }
- }
+ },
+ "cidade_margem": 0.287
 }
