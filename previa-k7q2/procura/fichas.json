@@ -1,0 +1,185 @@
+{
+ "periodo": "2022 a 2025",
+ "bairros": {
+  "Pinheiros": {
+   "vendas": 6456,
+   "financiado": 0.21,
+   "apto": 0.82,
+   "m2": 110,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 11
+  },
+  "Vila Mariana": {
+   "vendas": 11506,
+   "financiado": 0.3,
+   "apto": 0.89,
+   "m2": 125,
+   "faixa_m2_mais": "120 a 200 m²",
+   "faixa_valor_mais": "R$ 500 a 800 mil",
+   "idade": 19
+  },
+  "Moema": {
+   "vendas": 8363,
+   "financiado": 0.21,
+   "apto": 0.92,
+   "m2": 130,
+   "faixa_m2_mais": "mais de 200 m²",
+   "faixa_valor_mais": "mais de R$ 1,5 milhão",
+   "idade": 22
+  },
+  "Tatuapé": {
+   "vendas": 11843,
+   "financiado": 0.29,
+   "apto": 0.84,
+   "m2": 125,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 13
+  },
+  "Santana": {
+   "vendas": 24273,
+   "financiado": 0.38,
+   "apto": 0.67,
+   "m2": 105,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 15
+  },
+  "Itaim Bibi": {
+   "vendas": 10743,
+   "financiado": 0.18,
+   "apto": 0.9,
+   "m2": 145,
+   "faixa_m2_mais": "mais de 200 m²",
+   "faixa_valor_mais": "mais de R$ 1,5 milhão",
+   "idade": 35
+  },
+  "Centro": {
+   "vendas": 18790,
+   "financiado": 0.31,
+   "apto": 0.98,
+   "m2": 70,
+   "faixa_m2_mais": "50 a 80 m²",
+   "faixa_valor_mais": "até R$ 300 mil",
+   "idade": 37
+  },
+  "Santo Amaro": {
+   "vendas": 29808,
+   "financiado": 0.46,
+   "apto": 0.75,
+   "m2": 110,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 15
+  },
+  "Lapa": {
+   "vendas": 10416,
+   "financiado": 0.33,
+   "apto": 0.8,
+   "m2": 135,
+   "faixa_m2_mais": "120 a 200 m²",
+   "faixa_valor_mais": "R$ 800 mil a 1,5 milhão",
+   "idade": 13
+  },
+  "Mooca": {
+   "vendas": 7505,
+   "financiado": 0.31,
+   "apto": 0.83,
+   "m2": 105,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 13
+  },
+  "Penha": {
+   "vendas": 17534,
+   "financiado": 0.41,
+   "apto": 0.61,
+   "m2": 90,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "até R$ 300 mil",
+   "idade": 12
+  },
+  "Itaquera": {
+   "vendas": 20347,
+   "financiado": 0.47,
+   "apto": 0.53,
+   "m2": 70,
+   "faixa_m2_mais": "50 a 80 m²",
+   "faixa_valor_mais": "até R$ 300 mil",
+   "idade": 14
+  },
+  "Jabaquara": {
+   "vendas": 13700,
+   "financiado": 0.47,
+   "apto": 0.73,
+   "m2": 105,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 23
+  },
+  "Butantã": {
+   "vendas": 21007,
+   "financiado": 0.46,
+   "apto": 0.76,
+   "m2": 120,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 17
+  },
+  "Perdizes": {
+   "vendas": 19587,
+   "financiado": 0.28,
+   "apto": 0.94,
+   "m2": 120,
+   "faixa_m2_mais": "120 a 200 m²",
+   "faixa_valor_mais": "R$ 500 a 800 mil",
+   "idade": 22
+  },
+  "Ipiranga": {
+   "vendas": 10047,
+   "financiado": 0.42,
+   "apto": 0.8,
+   "m2": 105,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 14
+  },
+  "Vila Prudente": {
+   "vendas": 15026,
+   "financiado": 0.43,
+   "apto": 0.67,
+   "m2": 100,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 12
+  },
+  "Campo Belo": {
+   "vendas": 12517,
+   "financiado": 0.31,
+   "apto": 0.83,
+   "m2": 125,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 500 a 800 mil",
+   "idade": 11
+  },
+  "Aclimação": {
+   "vendas": 10146,
+   "financiado": 0.28,
+   "apto": 0.93,
+   "m2": 110,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "R$ 300 a 500 mil",
+   "idade": 40
+  },
+  "Freguesia do Ó": {
+   "vendas": 16226,
+   "financiado": 0.47,
+   "apto": 0.66,
+   "m2": 90,
+   "faixa_m2_mais": "80 a 120 m²",
+   "faixa_valor_mais": "até R$ 300 mil",
+   "idade": 13
+  }
+ }
+}
