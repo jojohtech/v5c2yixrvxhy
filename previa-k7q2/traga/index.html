@@ -88,16 +88,15 @@ h2{font-size:clamp(30px,7vw,42px);line-height:1.1;margin:0 0 12px;letter-spacing
 .app .tocado{animation:aperta .38s ease}
 @keyframes aperta{0%{transform:scale(1)}40%{transform:scale(.92);filter:brightness(.88)}100%{transform:scale(1)}}
 .dedo-a{position:absolute;left:0;top:0;z-index:9;pointer-events:none;transition:transform .75s cubic-bezier(.4,.1,.2,1);will-change:transform}
-.dedo-a .mao{font-size:42px;line-height:1;display:block;transform:translate(-14px,-2px);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
-.dedo-a svg{display:block;width:26px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.dedo-a.clica .mao{transform:translate(-14px,4px) scale(.9);transition:transform .15s}
-.dedo-a.clica svg{transform:scale(.85);transition:transform .15s}
-.onda{position:absolute;z-index:8;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #2a7d70;pointer-events:none;animation:onda .6s ease-out forwards}
-@keyframes onda{to{transform:scale(4);opacity:0}}
+.dedo-a .mao{display:block;transform:translate(-15px,-2px) rotate(-8deg);transform-origin:15px 2px;filter:drop-shadow(0 4px 6px rgba(24,26,40,.28))}.dedo-a .mao svg{display:block;width:40px;height:47px}.cena.pc .dedo-a .mao{transform:translate(-11px,-1px);transform-origin:11px 1px}.cena.pc .dedo-a .mao svg{width:30px;height:35px}
+.dedo-a>svg{display:block;width:26px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.dedo-a.clica .mao{transform:translate(-15px,0) rotate(-8deg) scale(.92);transition:transform .15s}.cena.pc .dedo-a.clica .mao{transform:translate(-11px,1px) scale(.9)}
+.dedo-a.clica>svg{transform:scale(.85);transition:transform .15s}
+.onda{position:absolute;z-index:8;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(42,125,112,.38);pointer-events:none;animation:onda .7s ease-out forwards}
+@keyframes onda{from{transform:scale(.4);opacity:1}to{transform:scale(3.6);opacity:0}}
 .seta-a{position:absolute;z-index:7;pointer-events:none;font-size:30px;font-weight:900;color:#e0362c;text-shadow:0 2px 0 #fff,0 0 6px #fff;transition:left .75s,top .75s;animation:pula .8s ease-in-out infinite}
 @keyframes pula{50%{margin-top:-8px}}
 .aponta{position:relative}
-.aponta::before{content:"⬇";position:absolute;left:50%;top:-40px;transform:translateX(-50%);font-size:30px;color:#e0362c;text-shadow:0 2px 0 #fff;animation:pula .8s ease-in-out infinite;pointer-events:none}
 .wa-app .topo-app{background:#075e54}
 .wa-app .contato{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-bottom:1px solid #eceff3}
 .wa-app .av{width:36px;height:36px;border-radius:50%;background:#cfd8dc;flex:none}
@@ -106,7 +105,18 @@ h2{font-size:clamp(30px,7vw,42px);line-height:1.1;margin:0 0 12px;letter-spacing
 .wa-app .base{display:flex;gap:8px;padding:8px;background:#f0f2f5;align-items:flex-end}
 .wa-app .digita{flex:1;background:#fff;border-radius:18px;padding:8px 12px;font-size:12px;color:#1c1f28;max-height:64px;overflow:hidden}
 .wa-app .env{width:40px;height:40px;border-radius:50%;background:#00a884;color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
-@media(prefers-reduced-motion:reduce){.dedo-a{transition:none}.seta-a,.aponta::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.dedo-a{transition:none}}
+.cena-wrap{display:flex;gap:10px;align-items:center;justify-content:center}
+.cena-wrap .cena{flex:1 1 auto;min-width:0}
+.cena-wrap .cena.cel{flex:0 1 330px}
+.sw{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sw .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);color:#8b909c;transition:.2s}
+.sw .ic svg{width:19px;height:19px}
+.sw .ic.on{border-color:var(--ac);color:var(--ac);background:var(--acs)}
+.sw .trilho{width:30px;height:54px;border-radius:15px;background:var(--ac);position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.sw .bola{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:top .25s}
+.sw[aria-checked=true] .bola{top:27px}
+.sw:focus-visible{outline:3px solid var(--ac);outline-offset:3px;border-radius:12px}
 .app [data-k=grupo]{padding:0!important;margin:0!important;border-radius:0!important}
 </style></head><body><main>
 <section class="hero">
@@ -140,8 +150,9 @@ const temaDe=t=>{document.documentElement.dataset.tema=t==='escuro'?'escuro':'cl
 temaDe(new URLSearchParams(location.search).get('tema'));
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.tema)temaDe(e.data.tema)});
 const pedirAoApp=msg=>{try{if(window.parent!==window)window.parent.postMessage(msg,location.origin)}catch(e){}};
-const MSG_LINK='Olá! Pode me mandar o link de integração com portais (o link do XML dos meus imóveis)?';
-const MSG_OUTRO='Olá! Pode me mandar o link de integração com portais (o XML dos meus imóveis)? Se não tiver, pode me mandar uma planilha com todos os meus anúncios?';
+const MSG_LINK='Olá! Pode me mandar o link de integração com portais (o link do XML dos meus imóveis)? Quero deixar meus anúncios organizados.';
+const MSG_PORTAL='Olá! Vocês podem me mandar uma planilha ou o link do XML com todos os meus anúncios? Quero deixar meus anúncios organizados.';
+const MSG_OUTRO='Olá! Pode me mandar o link de integração com portais (o XML dos meus imóveis)? Se não tiver, pode me mandar uma planilha com todos os meus anúncios? Quero deixar meus anúncios organizados.';
 let CEL=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||window.innerWidth<700;
 let ATUAL=null;
 const VEL=()=>window.__VEL||1;
@@ -190,21 +201,35 @@ const C={
  can2:()=>({h:moldura(CAN,'<div class="tit">Início</div><div class="linha">Bom dia!</div>'),s:nav(CAN,'Anúncios')}),
  can3:()=>({h:moldura({...CAN,sel:'Anúncios'},'<div class="tit">Anúncios</div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="bt claro">Filtrar</span><span class="bt" data-k="exp">Exportar relatório</span></div><div class="linha">Apartamento · 2 quartos</div><div class="linha">Casa · 3 quartos</div><div class="modal" data-k="modal" hidden><b>Exportar relatório</b><div class="linha">Apenas anúncios filtrados</div><div class="linha" data-k="todos">Todos os anúncios</div></div>'),s:[{k:'exp',abre:'modal'},{k:'todos',marca:1,aviso:'O link vai chegar no seu e-mail'}]}),
  mail:()=>({h:moldura(MAIL,'<div class="tit">Caixa de entrada</div><div class="linha" data-k="mail"><span><b>Canal Pro</b><br>Seu relatório está pronto</span><span>›</span></div><div class="linha">Outro e-mail</div><div class="modal" data-k="aberto" hidden><b>Seu relatório está pronto</b><span class="campo-app" data-k="lk">link do relatório</span></div>'),s:[{k:'mail',abre:'aberto'},{k:'lk',aviso:'Arquivo salvo'}]}),
- wa:()=>({h:`<div class="app wa-app"><div class="topo-app"><span>WhatsApp · Enviar para…</span></div><div class="corpo" style="flex-direction:column"><div data-k="lista"><div class="contato" data-k="sup"><span class="av"></span><b>Suporte do meu sistema</b></div><div class="contato"><span class="av"></span>Maria</div><div class="contato"><span class="av"></span>João</div></div><div data-k="chat" hidden style="flex:1;display:flex;flex-direction:column"><div class="chat"><div class="msg" data-k="bolha" hidden>Olá! Pode me mandar o link de integração com portais…</div></div><div class="base"><div class="digita" data-k="digita">Olá! Pode me mandar o link de integração com portais…</div><div class="env" data-k="env">➤</div></div></div></div></div>`,s:[{k:'sup',abre:'chat',fecha:'lista'},{k:'env',abre:'bolha',fecha:'digita',aviso:'Mensagem enviada'}]})
+ wa:(ct='Suporte do meu sistema',msg=MSG_LINK)=>({h:`<div class="app wa-app"><div class="topo-app"><span>WhatsApp · Enviar para…</span></div><div class="corpo" style="flex-direction:column"><div data-k="lista"><div class="contato" data-k="sup"><span class="av"></span><b>${esc(ct)}</b></div><div class="contato"><span class="av"></span>Maria</div><div class="contato"><span class="av"></span>João</div></div><div data-k="chat" hidden style="flex:1;display:flex;flex-direction:column"><div class="chat"><div class="msg" data-k="bolha" hidden>${esc(msg.slice(0,70))}…</div></div><div class="base"><div class="digita" data-k="digita">${esc(msg.slice(0,70))}…</div><div class="env" data-k="env">➤</div></div></div></div></div>`,s:[{k:'sup',abre:'chat',fecha:'lista'},{k:'env',abre:'bolha',fecha:'digita',aviso:'Mensagem enviada'}]})
 };
 /* ---------- animação do dedinho / setinha ---------- */
-const MAO='<span class="mao">👆</span>';
+const IC_CEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',IC_PC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+function chave(){
+ const b=el('button',{class:'sw',type:'button',role:'switch','aria-checked':String(!CEL),'aria-label':CEL?'Mostrar como no computador':'Mostrar como no celular','data-acao':'modo'},
+  `<span class="ic${CEL?' on':''}">${IC_CEL}</span><span class="trilho"><span class="bola"></span></span><span class="ic${CEL?'':' on'}">${IC_PC}</span>`);
+ b.onclick=()=>trocaModo(b);return b}
+function trocaModo(b){
+ const sec=b.closest('.passo'),todos=[...document.querySelectorAll('#passos .passo')],idx=todos.indexOf(sec),antes=sec?sec.getBoundingClientRect().top:0;
+ const c=document.getElementById('campo'),val=c?c.value:'';
+ CEL=!CEL;escolher(ATUAL,true);
+ const c2=document.getElementById('campo');if(c2&&val){c2.value=val;c2.dispatchEvent(new Event('input'))}
+ const novo=document.querySelectorAll('#passos .passo')[idx];if(novo&&window.scrollBy)window.scrollBy(0,novo.getBoundingClientRect().top-antes);
+ const nb=novo&&novo.querySelector('.sw');if(nb&&nb.focus)nb.focus({preventScroll:true})}
+/* mão estilo cursor clássico (luva branca, contorno preto), no celular e no computador */
+const MAO='<span class="mao"><svg viewBox="0 -1 48 57"><path d="M13 6a4.5 4.5 0 0 1 9 0V19Q22 15 26 15Q30 15 30 19Q30 17 33.5 17Q37 17 37 21Q37 20 40 20.5Q43 21.5 43 26V36Q43 44 39 48V53H17V48Q12 45 9 38L4 28Q2 24 5.5 22.5Q9 21 11.5 25L13 28Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M22 19V29M30 19V30M37 21V31" stroke="#111" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>';
 const SETA_PC='<svg viewBox="0 0 26 34"><path d="M2 2 L2 28 L9 21 L14 32 L18 30 L13 19 L23 19 Z" fill="#fff" stroke="#1c1f28" stroke-width="2" stroke-linejoin="round"/></svg>';
 function cena(fn){
  const box=el('div',{class:'cena '+(CEL?'cel':'pc'),'aria-hidden':'true'});
  if(!CEL)box.append(el('div',{class:'barra-pc'},'<i></i><i></i><i></i>'));
  const palco=el('div');box.append(palco);
- const dedo=el('div',{class:'dedo-a'},CEL?MAO:SETA_PC),seta=el('div',{class:'seta-a'},'⬇');
- box.append(dedo,seta);box._vis=true;
+ const dedo=el('div',{class:'dedo-a'},MAO);
+ box.append(dedo);box._vis=true;
  if(window.IntersectionObserver){box._vis=false;new IntersectionObserver(es=>es.forEach(e=>box._vis=e.isIntersecting),{threshold:.2}).observe(box)}
- box._fn=fn;box._ciclos=0;rodar(box,palco,dedo,seta);return box}
+ box._fn=fn;box._ciclos=0;rodar(box,palco,dedo);
+ const w=el('div',{class:'cena-wrap'});w.append(chave(),box);return w}
 function pos(box,alvo){const c=box.getBoundingClientRect(),r=alvo.getBoundingClientRect();return{x:r.left-c.left+r.width/2,y:r.top-c.top+r.height/2,t:r.top-c.top,b:r.bottom-c.top}}
-async function rodar(box,palco,dedo,seta){
+async function rodar(box,palco,dedo){
  while(true){
   const {h,s}=box._fn();palco.innerHTML=h;const app=palco.firstElementChild;
   dedo.style.transform='translate(60%,85%)';dedo.style.left='0';dedo.style.top='0';
@@ -215,7 +240,6 @@ async function rodar(box,palco,dedo,seta){
    const alvo=app.querySelector(`[data-k="${p.k}"]`);if(!alvo){box._erro=(box._erro||[]).concat(p.k);continue}
    const q=pos(box,alvo);
    dedo.style.transform=`translate(${q.x}px,${q.y}px)`;
-   const acima=q.t>44;seta.textContent=acima?'⬇':'⬆';seta.style.left=(q.x-11)+'px';seta.style.top=(acima?q.t-40:q.b+4)+'px';seta.style.opacity='1';
    await sleep(950);
    dedo.classList.add('clica');alvo.classList.add('tocado');
    const o=el('div',{class:'onda'});o.style.left=q.x+'px';o.style.top=q.y+'px';box.append(o);setTimeout(()=>o.remove(),700);
@@ -227,7 +251,7 @@ async function rodar(box,palco,dedo,seta){
    if(p.aviso){const v=el('div',{class:'aviso-app'},esc(p.aviso));app.append(v)}
    await sleep(700);
   }
-  seta.style.opacity='0';box._ciclos++;
+  box._ciclos++;
   await sleep(1800);
   if(!document.contains(box))return;
  }}
@@ -259,12 +283,13 @@ portal:{nome:'Anuncio direto no ZAP, Viva Real ou OLX',curto:'ZAP, Viva Real ou 
  ['Entre no Canal Pro e {t} em “Anúncios”',['É o painel onde você anuncia no ZAP, no Viva Real e na OLX.',CEL?'Toque nas três linhas ☰ no alto.':'“Anúncios” fica no menu do lado esquerdo.',CEL?'Depois toque em “Anúncios”.':''],C.can2],
  ['{T} em “Exportar relatório”',['Depois escolha “todos os anúncios”.'],C.can3],
  ['Salve o arquivo do e-mail e envie aqui',['Em poucos minutos chega um e-mail com o link do relatório.','{T} no link e salve o arquivo.','Não chegou? Olhe no spam.','Depois volte aqui, {t} no botão e escolha o arquivo.'],C.mail]]},
+portal2:{nome:'Chaves na Mão ou Imovelweb',fim:'ambos',suporte:MSG_PORTAL,contato:'Suporte do portal',titSup:'Peça seus anúncios ao suporte',intro:['Se você publica lá pelo seu sistema, {t} em “Trocar” e escolha o sistema.','Se anuncia direto no portal, quem manda seus anúncios é o suporte dele.']},
 outro:{nome:'Outro programa ou não sei',fim:'ambos',suporte:MSG_OUTRO,intro:['Sem problema.','O suporte do seu programa ou do portal onde você anuncia manda tudo pra você.']}
 });
-const ORDEM=['kenlo','jetimob','imobzi','superlogica','tecimob','univen','portal','outro'];
+const ORDEM=['kenlo','jetimob','imobzi','superlogica','tecimob','univen','portal','portal2','outro'];
 function passo(n,tot,tit,txt,extra){const s=el('section',{class:'passo'});const l=(Array.isArray(txt)?txt:[txt]).filter(Boolean).map(x=>esc(tx(x))).join('<br>');s.append(el('span',{class:'num'},'Passo '+n+' de '+tot),el('h2',{},esc(tx(tit))),el('p',{},l));(Array.isArray(extra)?extra:[extra]).filter(Boolean).forEach(x=>s.append(x));return s}
 function aponta(b){document.querySelectorAll('.aponta').forEach(x=>x.classList.remove('aponta'));if(b)b.classList.add('aponta')}
-function suporte(msg){
+function suporte(msg,ct){
  const t=el('div',{class:'tela'});
  t.append(el('div',{class:'balao'},esc(msg)));
  const a=el('a',{class:'btn wa',href:'https://wa.me/?text='+encodeURIComponent(msg),target:'_blank',rel:'noopener','data-acao':'whats'},'Pedir meu link no WhatsApp');
@@ -272,7 +297,7 @@ function suporte(msg){
  const av=el('p',{class:'aviso',role:'status'});
  c.onclick=()=>copiar(msg).then(ok=>{av.textContent=ok?'Mensagem copiada. Agora toque no botão verde.':'Segure o dedo na mensagem acima e toque em Copiar.';aponta(a)});
  a.addEventListener('click',()=>aponta(null));
- t.append(c,av,a,el('p',{class:'dica'},'Veja como fica no WhatsApp:'),cena(C.wa));return t}
+ t.append(c,av,a,el('p',{class:'dica'},'Veja como fica no WhatsApp:'),cena(()=>C.wa(ct,msg)));return t}
 function copiar(txt){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt).then(()=>true,()=>false)}catch(e){}return Promise.resolve(false)}
 function colar(){
  const t=el('div',{class:'tela'});
@@ -298,14 +323,11 @@ function escolher(id,semRolar){
  document.querySelectorAll('.sis').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false'));
  const topo=el('div',{class:'topo'});topo.append(el('b',{},esc(s.curto||s.nome)));
  const tr=el('button',{class:'troca',type:'button','data-acao':'trocar'},'Trocar');tr.onclick=()=>$('#escolha').scrollIntoView({behavior:'smooth'});topo.append(tr);box.append(topo);
- const modo=el('div',{class:'modo'},'<span>Você vai fazer no:</span>');
- [['cel','Celular'],['pc','Computador']].forEach(([k,n])=>{const b=el('button',{type:'button','data-modo':k,'aria-pressed':String((k==='cel')===CEL)},n);b.onclick=()=>{CEL=(k==='cel');escolher(ATUAL,true)};modo.append(b)});
- box.append(modo);
  let lista=[],principal;
  const FIM_COLAR=()=>{const t=colar();principal=t._principal;if(s.fim==='ambos'){t.append(el('p',{class:'dica'},'Recebeu uma planilha em vez de link? Envie o arquivo aqui.'),...Array.from(planilha().childNodes))}return t};
  if(s.suporte){
-  lista=[['Peça o link ao suporte',[...s.intro,'Copie a mensagem.','Depois {t} no botão verde.','O WhatsApp abre com a mensagem pronta.','Escolha o contato do suporte e aperte enviar.'],suporte(s.suporte)],
-   ['Copie o link e cole aqui',['Quando o suporte responder, copie o link.',CEL?'Segure o dedo no link e toque em “Copiar”.':'Clique com o botão direito no link e depois em “Copiar”.',...COLAR_L],FIM_COLAR()]]}
+  lista=[[s.titSup||'Peça o link ao suporte',[...s.intro,'Copie a mensagem.','Depois {t} no botão verde.','O WhatsApp abre com a mensagem pronta.','Escolha o contato do suporte e aperte enviar.'],suporte(s.suporte,s.contato)],
+   [s.fim==='ambos'?'Cole o link ou envie a planilha aqui':'Copie o link e cole aqui',['Quando o suporte responder, copie o link.',CEL?'Segure o dedo no link e toque em “Copiar”.':'Clique com o botão direito no link e depois em “Copiar”.',...COLAR_L],FIM_COLAR()]]}
  else{
   lista=s.passos.map(p=>[p[0],p[1],p[2]?cena(p[2]):null]);
   const u=lista[lista.length-1];
@@ -317,7 +339,7 @@ function escolher(id,semRolar){
  if(semRolar)return;
  const alvo=box.querySelector('.passo');if(alvo&&alvo.scrollIntoView)alvo.scrollIntoView({behavior:'smooth',block:'start'})}
 function pronto(){const p=$('#pronto');p.hidden=false;if(p.scrollIntoView)p.scrollIntoView({behavior:'smooth'})}
-ORDEM.forEach(id=>{const b=el('button',{class:'sis'+(id==='portal'||id==='outro'?' largo':''),type:'button','data-id':id,'aria-pressed':'false'},esc(S()[id].nome));b.onclick=()=>escolher(id);$('#grade').append(b)});
+ORDEM.forEach(id=>{const b=el('button',{class:'sis'+(['portal','portal2','outro'].includes(id)?' largo':''),type:'button','data-id':id,'aria-pressed':'false'},esc(S()[id].nome));b.onclick=()=>escolher(id);$('#grade').append(b)});
 $('#denovo').onclick=()=>{$('#pronto').hidden=true;$('#escolha').scrollIntoView({behavior:'smooth'})};
 $('#gravar').onclick=()=>pedirAoApp({ir:'anunciar'});
 </script>
