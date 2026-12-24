@@ -1,0 +1,62 @@
+/* Captura guiada. Tela escura para a câmera; botões no alcance do polegar. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #111; color: #f2efe9;
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+[hidden] { display: none !important; }
+.tela { position: fixed; inset: 0; overflow: auto; padding: max(20px, env(safe-area-inset-top)) 20px 24px; }
+h1 { font-size: 24px; margin: 8px 0 16px; }
+.dicas { padding-left: 20px; margin: 0 0 16px; }
+.dicas li { margin-bottom: 8px; }
+.nota { color: #bdb8ae; font-size: 14px; }
+.erro { color: #ff8a7a; }
+.mao { display: flex; gap: 8px; align-items: center; margin: 12px 0 20px; }
+.botao-grande, .botao { display: block; width: 100%; padding: 14px; border-radius: 14px; border: 0;
+  font: inherit; font-weight: 600; text-align: center; text-decoration: none; margin-top: 10px; }
+.botao-grande { background: #f2efe9; color: #111; }
+.botao { background: #2a2a2a; color: #f2efe9; }
+
+/* Gravação */
+#tela-gravar { padding: 0; overflow: hidden; background: transparent; }
+#previa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+body.modo-ar #previa { display: none; }
+#anel { position: absolute; left: 50%; top: 50%; width: min(70vw, 70vh); height: min(70vw, 70vh);
+  transform: translate(-50%, -50%); pointer-events: none; }
+.fatia { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 4; }
+.fatia.feita { stroke: #5fd38d; }
+.fatia.atual { stroke: #fff; stroke-width: 6; }
+.pergunta { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.55); color: #fff; border: 0; border-radius: 999px; padding: 6px 12px;
+  font: inherit; font-size: 13px; display: flex; gap: 6px; align-items: center; max-width: 90%; }
+.pergunta .mic { width: 8px; height: 8px; border-radius: 50%; background: #888; }
+.pergunta.ouvindo .mic { background: #ff5a4e; animation: pulsar 1.2s infinite; }
+.pergunta.ok { background: rgba(30,110,60,.8); }
+@keyframes pulsar { 50% { opacity: .3; } }
+.escolher { position: absolute; top: 56px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px;
+  justify-content: center; }
+.escolher button { background: rgba(0,0,0,.7); color: #fff; border: 1px solid #555; border-radius: 999px;
+  padding: 6px 10px; font: inherit; font-size: 13px; }
+.aviso { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+  background: rgba(200,60,40,.85); color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 600; text-align: center; }
+.medidas { position: absolute; left: 12px; bottom: 112px; margin: 0; font-size: 13px;
+  background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 8px; }
+.tempo { position: absolute; left: 12px; bottom: max(36px, env(safe-area-inset-bottom)); margin: 0;
+  font-variant-numeric: tabular-nums; background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 8px; }
+/* Botão de gravar: em pé, embaixo do lado da mão (polegar); deitado, na borda direita. */
+.gravar { position: absolute; width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff;
+  background: #e5392b; right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); }
+.gravar.gravando { background: #fff; border-color: #e5392b; border-radius: 22px; }
+body.canhoto.retrato .gravar { right: auto; left: 24px; }
+body.canhoto.retrato .tempo { left: auto; right: 12px; }
+body.paisagem .gravar { right: max(20px, env(safe-area-inset-right)); top: 50%; bottom: auto; transform: translateY(-50%); }
+body.paisagem .medidas { bottom: 60px; }
+
+/* Resumo */
+.lista { list-style: none; padding: 0; margin: 0 0 12px; }
+.lista li { background: #1e1e1e; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.lista small { color: #bdb8ae; display: block; }
+.dados { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+.dados dt { color: #bdb8ae; }
+.dados dd { margin: 0; }
+.trena { background: #1e1e1e; border-radius: 12px; padding: 4px 12px 12px; margin: 12px 0; }
+.trena label { display: block; margin: 8px 0; }
+.trena select, .trena input { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid #555; background: #111; color: inherit; }

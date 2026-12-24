@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111" />
+  <title>Entre Aqui · gravar o imóvel</title>
+  <link rel="icon" href="../porta-32.png" />
+  <link rel="stylesheet" href="./captura.css" />
+</head>
+<body class="retrato">
+  <!-- 1. Início -->
+  <section id="tela-inicio" class="tela">
+    <h1>Gravar o imóvel</h1>
+    <ol class="dicas">
+      <li>Uma volta por cômodo, devagar, rente às paredes.</li>
+      <li>Celular entre o peito e o rosto, apontado para a parede.</li>
+      <li>Em pé com uma mão ou deitado com as duas, como for melhor.</li>
+      <li>Ao entrar em cada cômodo, diga o nome dele.</li>
+      <li>Acenda as luzes e abra as cortinas.</li>
+    </ol>
+    <p id="modo-texto" class="nota"></p>
+    <label class="mao"><input type="checkbox" id="canhoto" /> Gravo com a mão esquerda</label>
+    <button id="comecar" class="botao-grande">Começar</button>
+    <p id="erro-inicio" class="erro" hidden></p>
+  </section>
+
+  <!-- 2. Gravação (também é a camada por cima da câmera no modo de medidas) -->
+  <section id="tela-gravar" class="tela" hidden>
+    <video id="previa" playsinline muted autoplay></video>
+    <svg id="anel" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <button id="pergunta" class="pergunta" type="button">
+      <span class="mic" aria-hidden="true"></span><span id="pergunta-texto">Em qual cômodo você está?</span>
+    </button>
+    <div id="escolher-comodo" class="escolher" hidden></div>
+    <p id="aviso" class="aviso" hidden></p>
+    <p id="medidas" class="medidas" hidden></p>
+    <p id="tempo" class="tempo">0:00</p>
+    <button id="gravar" class="gravar" type="button" aria-label="Gravar"></button>
+  </section>
+
+  <!-- 3. Resumo -->
+  <section id="tela-resumo" class="tela" hidden>
+    <h1>Gravação pronta</h1>
+    <ul id="lista-comodos" class="lista"></ul>
+    <dl id="dados" class="dados"></dl>
+    <div id="trena" class="trena">
+      <p><b>Tem uma trena?</b> Se tiver, meça a largura de uma porta, de batente a batente. Se não tiver, pode pular.</p>
+      <label>Porta de <select id="trena-comodo"></select></label>
+      <label>Largura <input id="trena-cm" inputmode="decimal" placeholder="ex.: 80" size="5" /> cm</label>
+      <button id="trena-salvar" class="botao" type="button">Guardar medida</button>
+      <p id="trena-ok" class="nota" hidden></p>
+    </div>
+    <div id="fotos" class="trena" hidden>
+      <p><b>Fotos de medida (iPhone).</b> No modo Retrato, tire 2 ou 3 fotos de perto, de uma parede ou um móvel, em cômodos diferentes, e escolha aqui. Opcional.</p>
+      <input id="fotos-arquivo" type="file" multiple />
+      <ul id="fotos-lista" class="lista"></ul>
+    </div>
+    <p class="nota">O 3D e a planta saem desse vídeo no processamento. A escala sai cruzando portas, espelhos de tomada e outras medidas padrão da casa; a trena e as fotos, se tiver, conferem. Depois que o 3D e a planta ficam prontos, o vídeo e as fotos são apagados.</p>
+    <div class="acoes">
+      <a id="baixar-video" class="botao" download>Baixar o vídeo</a>
+      <a id="baixar-dados" class="botao" download>Baixar os dados</a>
+      <button id="de-novo" class="botao-grande">Gravar outra vez</button>
+    </div>
+  </section>
+
+  <canvas id="amostra" width="96" height="72" hidden></canvas>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
