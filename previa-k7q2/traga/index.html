@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traga seus anúncios</title>
+<!-- Passo a passo da migração (feito no canal de marketing), aberto dentro do
+     app em #traga, num iframe. Fundo transparente: o mármore é o do app.
+     Tema vem do app (?tema=escuro e postMessage {tema}). "Gravar meu imóvel"
+     pede ao app para abrir a câmera (postMessage {ir:"anunciar"}). -->
+<style>
+:root{color-scheme:light;--ink:#1c1f28;--ink2:#565c6b;--ac:#2a7d70;--acs:rgba(42,125,112,.12);--line:rgba(40,42,56,.12);--card:#fff;--tela:rgba(255,255,255,.82);--sobre:#fff}
+html[data-tema=escuro]{color-scheme:dark;--ink:#eceae5;--ink2:#aaacb4;--ac:#6fd8c4;--acs:rgba(111,216,196,.14);--line:rgba(255,255,255,.13);--card:#26272d;--tela:rgba(30,31,36,.86);--sobre:#0c1c19}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:0 auto;padding:0 20px 80px}
+.hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;padding:10px 0 40px}
+h1{font-size:clamp(38px,9vw,56px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
+h1 span{color:var(--ac)}
+.sub{font-size:21px;color:var(--ink2);margin:0 0 30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 30px;border-radius:999px;border:0;background:var(--ac);color:var(--sobre);font-weight:700;font-size:20px;font-family:inherit;text-decoration:none;box-shadow:0 10px 26px rgba(42,125,112,.3);cursor:pointer}
+.btn.claro{background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgba(24,26,40,.14)}
+.desce{margin-top:46px;color:var(--ink2);font-size:16px;text-align:center}
+.passo{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0;border-top:1px solid var(--line)}
+.num{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;background:var(--ac);color:var(--sobre);font-weight:700;font-size:16px;padding:8px 16px;border-radius:999px;margin-bottom:18px}
+h2{font-size:clamp(30px,7vw,42px);line-height:1.1;margin:0 0 12px;letter-spacing:-.01em}
+.passo p{font-size:20px;color:var(--ink2);margin:0 0 28px}
+.tela{background:var(--tela);border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:0 18px 40px rgba(24,26,40,.14);display:grid;gap:14px}
+.op{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding:0 22px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-weight:600;font-size:20px}
+.balao{background:#d9fdd3;border-radius:20px 20px 20px 6px;padding:18px 20px;font-size:18px;color:#1c1f28}
+.fim{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;border-top:1px solid var(--line);padding:40px 0}
+.ok{width:84px;height:84px;border-radius:50%;background:var(--ac);color:var(--sobre);display:grid;place-items:center;font-size:44px;font-weight:800;margin-bottom:22px}
+.nota{font-size:15px;color:var(--ink2);margin-top:26px}
+.esc{padding:40px 0;border-top:1px solid var(--line)}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sis{min-height:72px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-weight:600;font-size:20px;font-family:inherit;color:var(--ink);cursor:pointer;padding:10px 14px;box-shadow:0 4px 12px rgba(24,26,40,.06)}
+.sis.largo{grid-column:1/-1}
+.sis[aria-pressed=true]{border-color:var(--ac);background:var(--acs)}
+.sis:focus-visible,.btn:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+#passos .passo{min-height:auto;padding:48px 0}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:30px;border-top:1px solid var(--line)}
+.topo b{font-size:22px}
+.troca{background:none;border:0;color:var(--ac);font-weight:700;font-size:18px;font-family:inherit;text-decoration:underline;cursor:pointer;padding:10px 0}
+.campo{min-height:64px;border-radius:18px;border:2px dashed var(--line);display:flex;align-items:center;padding:0 22px;color:#8b909c;font-size:18px;background:var(--card)}
+.dica{font-size:18px;color:var(--ink2);margin:0}
+.ent{width:100%;min-height:64px;border-radius:18px;border:2px solid var(--line);padding:0 18px;font-size:18px;font-family:inherit;background:var(--card);color:var(--ink)}
+.ent::placeholder{color:#a9aeb8}
+.ent:focus{outline:none;border-color:var(--ac)}
+.aviso{font-size:18px;font-weight:600;color:var(--ac);margin:0;min-height:1em}
+.btn[disabled]{opacity:.45;box-shadow:none;cursor:default}
+.wa{background:#1fa855;color:#fff;box-shadow:0 10px 26px rgba(31,168,85,.3)}
+.arq{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.fim[hidden],#passos[hidden]{display:none}
+.modo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 0;font-size:18px;color:var(--ink2)}
+.modo button{min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:18px;font-family:inherit;color:var(--ink);cursor:pointer}
+.modo button[aria-pressed=true]{border-color:var(--ac);background:var(--acs);color:var(--ac)}
+.cena{position:relative;border-radius:22px;overflow:hidden;background:#f3f4f7;border:1px solid var(--line);box-shadow:0 10px 26px rgba(24,26,40,.12);user-select:none;-webkit-user-select:none;color-scheme:light}
+.cena.cel{max-width:330px;width:100%;justify-self:center;height:440px;border:8px solid #1c1f28;border-radius:34px}
+.cena.pc{width:100%;height:330px}
+.cena .barra-pc{height:22px;background:#e4e6ec;display:flex;align-items:center;gap:6px;padding:0 10px}
+.cena .barra-pc i{width:8px;height:8px;border-radius:50%;background:#c3c7d1}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;font:14px/1.3 system-ui,sans-serif;color:#2b2f3a;background:#f5f6f9}
+.cena.pc .app{top:22px}
+.app .topo-app{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;color:#fff;background:var(--cor,#444);font-weight:700;font-size:15px}
+.app .hamb{width:38px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.15)}
+.app .corpo{flex:1;display:flex;min-height:0;position:relative}
+.app .lado{width:150px;flex:none;background:var(--lado,#2b2f3a);color:#e8eaf0;padding:10px 0;display:flex;flex-direction:column;gap:2px}
+.app .lado div,.app .gaveta div{padding:10px 14px;font-size:14px;border-radius:0 10px 10px 0;margin-right:8px}
+.app .lado .sub,.app .gaveta .sub{padding-left:30px;font-size:13px;color:#e8eaf0;opacity:1}
+.app .conteudo{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;min-width:0}
+.app .tit{font-weight:700;font-size:16px;color:#1c1f28}
+.app .gaveta{position:absolute;inset:0 30% 0 0;background:var(--lado,#2b2f3a);color:#e8eaf0;padding:10px 0;display:flex;flex-direction:column;gap:2px;box-shadow:6px 0 20px rgba(0,0,0,.25);z-index:2}
+.app .linha{background:#fff;border:1px solid #e1e4ea;border-radius:10px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.app .bt{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:8px;background:var(--cor,#444);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.app .bt.claro{background:#fff;color:var(--cor,#444);border:1.5px solid var(--cor,#444)}
+.app .abas{display:flex;border-bottom:2px solid #e1e4ea}
+.app .abas div{flex:1;text-align:center;padding:10px 4px;font-size:12px;font-weight:700;letter-spacing:.02em;color:#6b7180}
+.app .abas div.sel{color:var(--cor);box-shadow:inset 0 -3px 0 var(--cor)}
+.app .campo-app{background:#fff;border:1px solid #cfd4dd;border-radius:8px;padding:9px 10px;font-size:12px;color:#1e5ac8;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app .rot{font-size:12px;font-weight:700;color:#565c6b;margin-bottom:4px}
+.app .pop{position:absolute;background:#2a2c34;color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.app .modal{position:absolute;inset:auto 12px 12px 12px;background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px;box-shadow:0 -6px 30px rgba(0,0,0,.25);z-index:3}
+.app .aviso-app{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1c1f28;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;z-index:4;white-space:nowrap}
+.app .tile{background:#fff;border:1px solid #e1e4ea;border-radius:12px;padding:16px 10px;text-align:center;font-weight:700;font-size:13px}
+.app .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.app .sel{background:rgba(255,255,255,.18)}
+.app .conteudo .sel,.app .linha.sel{background:var(--clara,#eef3ff)}
+.app [hidden]{display:none!important}
+.app .tocado{animation:aperta .38s ease}
+@keyframes aperta{0%{transform:scale(1)}40%{transform:scale(.92);filter:brightness(.88)}100%{transform:scale(1)}}
+.dedo-a{position:absolute;left:0;top:0;z-index:9;pointer-events:none;transition:transform .75s cubic-bezier(.4,.1,.2,1);will-change:transform}
+.dedo-a .mao{font-size:42px;line-height:1;display:block;transform:translate(-14px,-2px);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.dedo-a svg{display:block;width:26px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.dedo-a.clica .mao{transform:translate(-14px,4px) scale(.9);transition:transform .15s}
+.dedo-a.clica svg{transform:scale(.85);transition:transform .15s}
+.onda{position:absolute;z-index:8;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #2a7d70;pointer-events:none;animation:onda .6s ease-out forwards}
+@keyframes onda{to{transform:scale(4);opacity:0}}
+.seta-a{position:absolute;z-index:7;pointer-events:none;font-size:30px;font-weight:900;color:#e0362c;text-shadow:0 2px 0 #fff,0 0 6px #fff;transition:left .75s,top .75s;animation:pula .8s ease-in-out infinite}
+@keyframes pula{50%{margin-top:-8px}}
+.aponta{position:relative}
+.aponta::before{content:"⬇";position:absolute;left:50%;top:-40px;transform:translateX(-50%);font-size:30px;color:#e0362c;text-shadow:0 2px 0 #fff;animation:pula .8s ease-in-out infinite;pointer-events:none}
+.wa-app .topo-app{background:#075e54}
+.wa-app .contato{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-bottom:1px solid #eceff3}
+.wa-app .av{width:36px;height:36px;border-radius:50%;background:#cfd8dc;flex:none}
+.wa-app .chat{flex:1;background:#ece5dd;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.wa-app .msg{align-self:flex-end;background:#d9fdd3;border-radius:10px 10px 2px 10px;padding:8px 10px;font-size:13px;max-width:85%}
+.wa-app .base{display:flex;gap:8px;padding:8px;background:#f0f2f5;align-items:flex-end}
+.wa-app .digita{flex:1;background:#fff;border-radius:18px;padding:8px 12px;font-size:12px;color:#1c1f28;max-height:64px;overflow:hidden}
+.wa-app .env{width:40px;height:40px;border-radius:50%;background:#00a884;color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+@media(prefers-reduced-motion:reduce){.dedo-a{transition:none}.seta-a,.aponta::before{animation:none}}
+.app [data-k=grupo]{padding:0!important;margin:0!important;border-radius:0!important}
+</style></head><body><main>
+<section class="hero">
+<h1>Traga seus anúncios <span>em 1 minuto.</span></h1>
+<p class="sub">Sem digitar nada de novo. Vamos juntos, um passo de cada vez.</p>
+<a class="btn" href="#escolha">Veja como</a>
+<div class="desce">Role a tela para baixo ↓</div>
+</section>
+
+<section class="esc" id="escolha"><span class="num">Passo 1</span>
+<h2>Onde estão seus anúncios hoje?</h2>
+<p class="sub" style="margin-bottom:22px">Toque no nome do programa onde você cadastra seus imóveis.</p>
+<div class="grade" id="grade"></div>
+</section>
+
+<div id="passos" hidden></div>
+
+<section class="fim" id="pronto" hidden><div class="ok">✓</div>
+<h2>Pronto. Seus anúncios estão vindo para o Entre Aqui.</h2>
+<p class="sub">Todos de uma vez, com preço e descrição. A gente avisa quando terminar.</p>
+<p class="nota" id="previa">Nesta prévia, os anúncios ainda não são trazidos de verdade.</p>
+<button class="btn claro" type="button" id="denovo">Trazer de outro lugar</button>
+<p class="nota">Não usa nenhum programa? Grave o imóvel com o celular e a gente monta o anúncio pra você.</p>
+<button class="btn claro" type="button" id="gravar">Gravar meu imóvel</button>
+</section>
+</main>
+<script>
+/* tema e conversa com o app */
+const temaDe=t=>{document.documentElement.dataset.tema=t==='escuro'?'escuro':'claro'};
+temaDe(new URLSearchParams(location.search).get('tema'));
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.tema)temaDe(e.data.tema)});
+const pedirAoApp=msg=>{try{if(window.parent!==window)window.parent.postMessage(msg,location.origin)}catch(e){}};
+const MSG_LINK='Olá! Quero colocar meus imóveis no Entre Aqui. Pode me mandar o link de integração com portais (o link do XML dos meus imóveis)?';
+const MSG_OUTRO='Olá! Quero levar meus anúncios para o Entre Aqui. Pode me mandar o link de integração com portais (o XML dos meus imóveis)? Se não tiver, pode me mandar uma planilha com todos os meus anúncios?';
+let CEL=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||window.innerWidth<700;
+let ATUAL=null;
+const VEL=()=>window.__VEL||1;
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},html='')=>{const e=document.createElement(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html)e.innerHTML=html;return e};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const slug=s=>s.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'').toLowerCase();
+const tx=s=>s.replace(/\{T\}/g,CEL?'Toque':'Clique').replace(/\{t\}/g,CEL?'toque':'clique')
+ .replace(/\{copie\}/g,CEL?'Segure o dedo no link e toque em “Copiar”.':'Clique com o botão direito do mouse no link e depois em “Copiar”.');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms/VEL()));
+/* ---------- telas desenhadas ---------- */
+function moldura(c,miolo){
+ const item=(it,cls)=>`<div data-k="${slug(it)}" class="${[cls,it===c.sel?'sel':''].join(' ').trim()}">${esc((c.icone&&c.icone[it])||'')+esc(it)}</div>`;
+ let menu='';(c.itens||[]).forEach(it=>{menu+=item(it);if(c.sub&&c.sub.pai===it)menu+=`<div data-k="grupo" ${c.subAberto?'':'hidden'}>${c.sub.filhos.map(f=>item(f,'sub')).join('')}</div>`});
+ const lado=!CEL&&c.itens?`<div class="lado">${menu}</div>`:'';
+ const gav=CEL&&c.itens?`<div class="gaveta" data-k="gaveta" hidden>${menu}</div>`:'';
+ const hamb=CEL&&c.itens?'<div class="hamb" data-k="hamb">☰</div>':'';
+ return `<div class="app" style="--cor:${c.cor};--lado:${c.lado||c.cor};--clara:${c.clara||'#eef3ff'}"><div class="topo-app">${hamb}<span>${esc(c.nome)}</span></div><div class="corpo">${lado}<div class="conteudo">${miolo}</div>${gav}</div></div>`}
+const nav=(c,alvo)=>{const s=[];if(CEL)s.push({k:'hamb',abre:'gaveta'});if(c.sub&&c.sub.filhos.includes(alvo))s.push({k:slug(c.sub.pai),abre:'grupo'});s.push({k:slug(alvo),marca:1});return s};
+const COPIA=[{k:'campo',segura:1,abre:'pop'},{k:'pop',fecha:'pop',aviso:'Link copiado'}];
+const campoCopia=rot=>`<div><div class="rot">${esc(rot)}</div><div class="campo-app" data-k="campo">seu link aparece aqui</div></div><div class="pop" data-k="pop" hidden>Copiar</div>`;
+const JET={nome:'Jetimob',cor:'#0066ff',lado:'#0b2a55',clara:'#e6efff',itens:['Início','Imóveis','Pessoas','Leads','Portais','Relatórios']};
+const IMZ={nome:'Imobzi',cor:'#00897b',lado:'#22313f',clara:'#e0f2f1',itens:['Dashboard','Emails','Anúncios & Rodízios','Relatórios','Suporte'],icone:{'Anúncios & Rodízios':'📢 '},sub:{pai:'Anúncios & Rodízios',filhos:['Anúncios','Rodízios & Redistribuições']}};
+const SUP={nome:'CRM Superlógica',cor:'#2563eb',lado:'#14213d',clara:'#e8efff',itens:['Início','Imóveis','Clientes','Marketplace','Relatórios']};
+const TEC={nome:'Tecimob',cor:'#1976d2',clara:'#e3f0ff'};
+const UNI={nome:'Univen',cor:'#455a64',clara:'#eceff1'};
+const CAN={nome:'Canal Pro',cor:'#6a1b9a',lado:'#2d0a46',clara:'#f3e5f5',itens:['Início','Anúncios','Leads','Relatórios']};
+const MAIL={nome:'E-mail',cor:'#5f6368',clara:'#eef0f2'};
+const portais=(k)=>`<div class="tit">Portais ativos</div><div class="linha" data-k="${k}"><b>ZAP Imóveis</b><span>›</span></div><div class="linha">Viva Real <span>›</span></div><div class="linha">OLX <span>›</span></div>`;
+const C={
+ jet2:()=>({h:moldura(JET,'<div class="tit">Início</div><div class="linha">Bom dia!</div>'),s:nav(JET,'Portais')}),
+ jet3:()=>({h:moldura({...JET,sel:'Portais'},portais('zap')),s:[{k:'zap',marca:1}]}),
+ jet4:()=>({h:moldura({...JET,sel:'Portais'},'<div class="tit">ZAP Imóveis</div>'+campoCopia('URL de integração')+'<div><div class="rot">URL de integração de leads</div><div class="campo-app">outro link</div></div>'),s:COPIA}),
+ imz2:()=>({h:moldura(IMZ,'<div class="tit">Dashboard</div><div class="linha">Bom dia!</div>'),s:nav(IMZ,'Anúncios')}),
+ imz3:()=>({h:moldura({...IMZ,sel:'Anúncios',subAberto:1},'<div class="abas"><div class="sel">DESTAQUES DO SITE</div><div data-k="portais">PORTAIS E REDES</div></div><div data-k="cards" hidden><div class="linha"><b>ZAP</b><span>⋮</span></div><div class="linha"><b>ZAP HOME</b><span>⋮</span></div></div>'),s:[{k:'portais',marca:1,abre:'cards'}]}),
+ imz4:()=>({h:moldura({...IMZ,sel:'Anúncios',subAberto:1},'<div class="abas"><div>DESTAQUES DO SITE</div><div class="sel">PORTAIS E REDES</div></div><div class="linha" style="flex-direction:column;align-items:stretch"><b>ZAP</b><div class="rot">URL do XML</div><div style="display:flex;gap:8px"><div class="campo-app" style="flex:1">seu link aparece aqui</div><span class="bt" data-k="copiar">⧉</span></div></div>'),s:[{k:'copiar',aviso:'Link copiado'}]}),
+ sup2:()=>({h:moldura(SUP,'<div class="tit">Início</div><div class="linha">Bom dia!</div>'),s:nav(SUP,'Marketplace')}),
+ sup3:()=>({h:moldura({...SUP,sel:'Marketplace'},'<div class="tit">Marketplace</div><div class="linha"><b>ZAP Imóveis</b><span class="bt" data-k="conf">Configurar</span></div><div class="linha">Imovelweb<span class="bt claro">Configurar</span></div>'),s:[{k:'conf'}]}),
+ sup4:()=>({h:moldura({...SUP,sel:'Marketplace'},'<div class="tit">ZAP Imóveis</div>'+campoCopia('Link de XML')),s:COPIA}),
+ tec2:()=>({h:moldura(TEC,'<div class="tit">Início</div><div class="tiles"><div class="tile">Imóveis</div><div class="tile">Clientes</div><div class="tile" data-k="portais">Portais Imobiliários</div><div class="tile">Site</div></div>'),s:[{k:'portais'}]}),
+ tec3:()=>({h:moldura(TEC,'<div class="tit">Portais Imobiliários</div><div class="linha"><b>ZAP Imóveis</b><span class="bt" data-k="conectar">Conectar</span></div><div class="linha">Viva Real<span class="bt claro">Conectar</span></div><div class="modal" data-k="modal" hidden><b>ZAP Imóveis</b><div class="rot">Quantos imóveis cabem no seu plano?</div><div class="campo-app" style="color:#1c1f28">100</div><span class="bt" data-k="salvar">Salvar</span></div>'),s:[{k:'conectar',abre:'modal'},{k:'salvar',fecha:'modal',aviso:'Salvo'}]}),
+ tec4:()=>({h:moldura(TEC,'<div class="tit">ZAP Imóveis</div><div><div class="rot">Link dos imóveis</div><div style="display:flex;gap:8px"><div class="campo-app" style="flex:1">seu link aparece aqui</div><span class="bt" data-k="copiar">Copiar</span></div></div><div><div class="rot">Link de leads</div><div style="display:flex;gap:8px"><div class="campo-app" style="flex:1">outro link</div><span class="bt claro">Copiar</span></div></div>'),s:[{k:'copiar',aviso:'Link copiado'}]}),
+ uni2:()=>({h:moldura(UNI,'<div class="abas"><div class="sel">IMÓVEIS</div><div>CLIENTES</div><div data-k="portais">PORTAIS</div></div><div class="linha">Seus imóveis</div>'),s:[{k:'portais',marca:1}]}),
+ uni3:()=>({h:moldura(UNI,'<div class="abas"><div>IMÓVEIS</div><div>CLIENTES</div><div class="sel">PORTAIS</div></div>'+portais('zap')),s:[{k:'zap',marca:1}]}),
+ uni4:()=>({h:moldura(UNI,'<div class="tit">ZAP Imóveis</div>'+campoCopia('Link dos imóveis')),s:COPIA}),
+ can2:()=>({h:moldura(CAN,'<div class="tit">Início</div><div class="linha">Bom dia!</div>'),s:nav(CAN,'Anúncios')}),
+ can3:()=>({h:moldura({...CAN,sel:'Anúncios'},'<div class="tit">Anúncios</div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="bt claro">Filtrar</span><span class="bt" data-k="exp">Exportar relatório</span></div><div class="linha">Apartamento · 2 quartos</div><div class="linha">Casa · 3 quartos</div><div class="modal" data-k="modal" hidden><b>Exportar relatório</b><div class="linha">Apenas anúncios filtrados</div><div class="linha" data-k="todos">Todos os anúncios</div></div>'),s:[{k:'exp',abre:'modal'},{k:'todos',marca:1,aviso:'O link vai chegar no seu e-mail'}]}),
+ mail:()=>({h:moldura(MAIL,'<div class="tit">Caixa de entrada</div><div class="linha" data-k="mail"><span><b>Canal Pro</b><br>Seu relatório está pronto</span><span>›</span></div><div class="linha">Outro e-mail</div><div class="modal" data-k="aberto" hidden><b>Seu relatório está pronto</b><span class="campo-app" data-k="lk">link do relatório</span></div>'),s:[{k:'mail',abre:'aberto'},{k:'lk',aviso:'Arquivo salvo'}]}),
+ wa:()=>({h:`<div class="app wa-app"><div class="topo-app"><span>WhatsApp · Enviar para…</span></div><div class="corpo" style="flex-direction:column"><div data-k="lista"><div class="contato" data-k="sup"><span class="av"></span><b>Suporte do meu sistema</b></div><div class="contato"><span class="av"></span>Maria</div><div class="contato"><span class="av"></span>João</div></div><div data-k="chat" hidden style="flex:1;display:flex;flex-direction:column"><div class="chat"><div class="msg" data-k="bolha" hidden>Olá! Quero colocar meus imóveis no Entre Aqui. Pode me mandar o link…</div></div><div class="base"><div class="digita" data-k="digita">Olá! Quero colocar meus imóveis no Entre Aqui. Pode me mandar o link…</div><div class="env" data-k="env">➤</div></div></div></div></div>`,s:[{k:'sup',abre:'chat',fecha:'lista'},{k:'env',abre:'bolha',fecha:'digita',aviso:'Mensagem enviada'}]})
+};
+/* ---------- animação do dedinho / setinha ---------- */
+const MAO='<span class="mao">👆</span>';
+const SETA_PC='<svg viewBox="0 0 26 34"><path d="M2 2 L2 28 L9 21 L14 32 L18 30 L13 19 L23 19 Z" fill="#fff" stroke="#1c1f28" stroke-width="2" stroke-linejoin="round"/></svg>';
+function cena(fn){
+ const box=el('div',{class:'cena '+(CEL?'cel':'pc'),'aria-hidden':'true'});
+ if(!CEL)box.append(el('div',{class:'barra-pc'},'<i></i><i></i><i></i>'));
+ const palco=el('div');box.append(palco);
+ const dedo=el('div',{class:'dedo-a'},CEL?MAO:SETA_PC),seta=el('div',{class:'seta-a'},'⬇');
+ box.append(dedo,seta);box._vis=true;
+ if(window.IntersectionObserver){box._vis=false;new IntersectionObserver(es=>es.forEach(e=>box._vis=e.isIntersecting),{threshold:.2}).observe(box)}
+ box._fn=fn;box._ciclos=0;rodar(box,palco,dedo,seta);return box}
+function pos(box,alvo){const c=box.getBoundingClientRect(),r=alvo.getBoundingClientRect();return{x:r.left-c.left+r.width/2,y:r.top-c.top+r.height/2,t:r.top-c.top,b:r.bottom-c.top}}
+async function rodar(box,palco,dedo,seta){
+ while(true){
+  const {h,s}=box._fn();palco.innerHTML=h;const app=palco.firstElementChild;
+  dedo.style.transform='translate(60%,85%)';dedo.style.left='0';dedo.style.top='0';
+  await sleep(700);
+  for(const p of s){
+   while(!box._vis){if(!document.contains(box))return;await sleep(400)}
+   if(!document.contains(box))return;
+   const alvo=app.querySelector(`[data-k="${p.k}"]`);if(!alvo){box._erro=(box._erro||[]).concat(p.k);continue}
+   const q=pos(box,alvo);
+   dedo.style.transform=`translate(${q.x}px,${q.y}px)`;
+   const acima=q.t>44;seta.textContent=acima?'⬇':'⬆';seta.style.left=(q.x-11)+'px';seta.style.top=(acima?q.t-40:q.b+4)+'px';seta.style.opacity='1';
+   await sleep(950);
+   dedo.classList.add('clica');alvo.classList.add('tocado');
+   const o=el('div',{class:'onda'});o.style.left=q.x+'px';o.style.top=q.y+'px';box.append(o);setTimeout(()=>o.remove(),700);
+   await sleep(p.segura?900:260);dedo.classList.remove('clica');
+   setTimeout(()=>alvo.classList.remove('tocado'),400);
+   if(p.marca){alvo.parentElement&&alvo.parentElement.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));alvo.classList.add('sel')}
+   if(p.fecha){const f=app.querySelector(`[data-k="${p.fecha}"]`);if(f)f.hidden=true}
+   if(p.abre){const a=app.querySelector(`[data-k="${p.abre}"]`);if(a){a.hidden=false;if(a.classList.contains('pop')){const corpo=a.offsetParent||app,cr=corpo.getBoundingClientRect(),ar=alvo.getBoundingClientRect();a.style.left=Math.max(6,ar.left-cr.left+20)+'px';a.style.top=(ar.bottom-cr.top+8)+'px'}}}
+   if(p.aviso){const v=el('div',{class:'aviso-app'},esc(p.aviso));app.append(v)}
+   await sleep(700);
+  }
+  seta.style.opacity='0';box._ciclos++;
+  await sleep(1800);
+  if(!document.contains(box))return;
+ }}
+/* ---------- conteúdo de cada sistema ---------- */
+const COLAR_L=['Depois volte aqui e {t} em “Colar”.','O link entra sozinho. Não precisa digitar nada.'];
+const S=()=>({
+kenlo:{nome:'Kenlo ou Vista',fim:'colar',suporte:MSG_LINK,intro:['No Kenlo e no Vista (Loft), quem passa esse link é o suporte.','É rápido.']},
+jetimob:{nome:'Jetimob',fim:'colar',passos:[
+ ['Entre no Jetimob e {t} em “Portais”',['Abra o Jetimob como você já faz todo dia.',CEL?'Toque nas três linhas ☰ no alto.':'“Portais” fica no menu do lado esquerdo.',CEL?'Depois toque em “Portais”.':''],C.jet2],
+ ['Abra o portal que você já usa',['Por exemplo, o ZAP.','Ele está na lista de portais ativos.'],C.jet3],
+ ['Copie a “URL de integração” e cole aqui',['Ela fica do lado esquerdo da tela do portal.','{copie}',...COLAR_L],C.jet4]]},
+imobzi:{nome:'Imobzi',fim:'colar',passos:[
+ ['Entre no Imobzi e {t} em “Anúncios”',['Abra o Imobzi como você já faz todo dia.',CEL?'Toque nas três linhas ☰ no alto.':'',CEL?'Depois toque no alto-falante 📢 e em “Anúncios”.':'No menu do lado esquerdo, clique no alto-falante 📢 e em “Anúncios”.'],C.imz2],
+ ['{T} em “Portais e redes”',['Aparece a lista dos portais onde você já anuncia.'],C.imz3],
+ ['Copie a “URL do XML” e cole aqui',['No portal que você usa, {t} no botão de copiar.','Ele fica ao lado de “URL do XML”.',...COLAR_L],C.imz4]]},
+superlogica:{nome:'Superlógica ou Arbo',fim:'colar',passos:[
+ ['Entre no seu CRM e {t} em “Marketplace”',['Abra o sistema como você já faz todo dia.',CEL?'Toque nas três linhas ☰ no alto.':'“Marketplace” fica no menu do lado esquerdo.',CEL?'Depois toque em “Marketplace”.':''],C.sup2],
+ ['{T} em “Configurar”',['Faça isso no portal que você já usa.','Por exemplo, o ZAP.'],C.sup3],
+ ['Copie o “Link de XML” e cole aqui',['{copie}',...COLAR_L],C.sup4]]},
+tecimob:{nome:'Tecimob',fim:'colar',passos:[
+ ['Entre no Tecimob e {t} em “Portais Imobiliários”',['Abra o Tecimob como você já faz todo dia.','“Portais Imobiliários” fica na tela inicial.'],C.tec2],
+ ['Abra o portal que você usa',['Ainda não está ligado?','{T} em “Conectar” e depois em “Salvar”.'],C.tec3],
+ ['Copie o link dos imóveis e cole aqui',['{T} em “Copiar” no primeiro link da tela.',...COLAR_L],C.tec4]]},
+univen:{nome:'Univen',fim:'colar',passos:[
+ ['Entre no Univen e {t} em “PORTAIS”',['Abra o Univen como você já faz todo dia.','“PORTAIS” fica nas guias do sistema.'],C.uni2],
+ ['Abra o portal que você já usa',['Por exemplo, o ZAP.','Não achou o link?','{T} em “Trocar” e escolha “Outro programa ou não sei”.'],C.uni3],
+ ['Copie o link dos imóveis e cole aqui',['{copie}',...COLAR_L],C.uni4]]},
+portal:{nome:'Anuncio direto no ZAP, Viva Real ou OLX',curto:'ZAP, Viva Real ou OLX',fim:'planilha',passos:[
+ ['Entre no Canal Pro e {t} em “Anúncios”',['É o painel onde você anuncia no ZAP, no Viva Real e na OLX.',CEL?'Toque nas três linhas ☰ no alto.':'“Anúncios” fica no menu do lado esquerdo.',CEL?'Depois toque em “Anúncios”.':''],C.can2],
+ ['{T} em “Exportar relatório”',['Depois escolha “todos os anúncios”.'],C.can3],
+ ['Salve o arquivo do e-mail e envie aqui',['Em poucos minutos chega um e-mail com o link do relatório.','{T} no link e salve o arquivo.','Não chegou? Olhe no spam.','Depois volte aqui, {t} no botão e escolha o arquivo.'],C.mail]]},
+outro:{nome:'Outro programa ou não sei',fim:'ambos',suporte:MSG_OUTRO,intro:['Sem problema.','O suporte do seu programa ou do portal onde você anuncia manda tudo pra você.']}
+});
+const ORDEM=['kenlo','jetimob','imobzi','superlogica','tecimob','univen','portal','outro'];
+function passo(n,tot,tit,txt,extra){const s=el('section',{class:'passo'});const l=(Array.isArray(txt)?txt:[txt]).filter(Boolean).map(x=>esc(tx(x))).join('<br>');s.append(el('span',{class:'num'},'Passo '+n+' de '+tot),el('h2',{},esc(tx(tit))),el('p',{},l));(Array.isArray(extra)?extra:[extra]).filter(Boolean).forEach(x=>s.append(x));return s}
+function aponta(b){document.querySelectorAll('.aponta').forEach(x=>x.classList.remove('aponta'));if(b)b.classList.add('aponta')}
+function suporte(msg){
+ const t=el('div',{class:'tela'});
+ t.append(el('div',{class:'balao'},esc(msg)));
+ const a=el('a',{class:'btn wa',href:'https://wa.me/?text='+encodeURIComponent(msg),target:'_blank',rel:'noopener','data-acao':'whats'},'Pedir meu link no WhatsApp');
+ const c=el('button',{class:'btn claro',type:'button','data-acao':'copiarmsg'},'Copiar a mensagem');
+ const av=el('p',{class:'aviso',role:'status'});
+ c.onclick=()=>copiar(msg).then(ok=>{av.textContent=ok?'Mensagem copiada. Agora toque no botão verde.':'Segure o dedo na mensagem acima e toque em Copiar.';aponta(a)});
+ a.addEventListener('click',()=>aponta(null));
+ t.append(c,av,a,el('p',{class:'dica'},'Veja como fica no WhatsApp:'),cena(C.wa));return t}
+function copiar(txt){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt).then(()=>true,()=>false)}catch(e){}return Promise.resolve(false)}
+function colar(){
+ const t=el('div',{class:'tela'});
+ const i=el('input',{class:'ent',type:'url',inputmode:'url',placeholder:'O link aparece aqui','aria-label':'Link dos seus imóveis',id:'campo'});
+ const b=el('button',{class:'btn',type:'button','data-acao':'colar'},'Colar');
+ const ir=el('button',{class:'btn claro',type:'button','data-acao':'trazer',disabled:''},'Trazer meus anúncios');
+ const av=el('p',{class:'aviso',role:'status'});
+ const ok=()=>{const v=i.value.trim();const bom=/^https?:\/\/\S+\.\S+/i.test(v);ir.disabled=!bom;av.textContent=v&&!bom?'Esse não parece um link. Copie de novo e toque em Colar.':(bom?'Link recebido. Agora toque em “Trazer meus anúncios”.':'');if(bom)aponta(ir)};
+ i.oninput=ok;
+ b.onclick=async()=>{let v='';try{if(navigator.clipboard&&navigator.clipboard.readText)v=await navigator.clipboard.readText()}catch(e){}
+  if(v){i.value=v.trim();ok()}else{i.focus();av.textContent=CEL?'Segure o dedo no campo e toque em Colar.':'Clique com o botão direito no campo e depois em Colar.'}};
+ ir.onclick=()=>{if(!ir.disabled){aponta(null);pronto()}};
+ t.append(i,b,ir,av);t._principal=b;return t}
+function planilha(){
+ const t=el('div',{class:'tela'});
+ const lab=el('label',{class:'btn',for:'arquivo','data-acao':'arquivo'},'Escolher o arquivo');
+ const i=el('input',{class:'arq',type:'file',id:'arquivo',accept:'.xlsx,.xls,.csv'});
+ const av=el('p',{class:'aviso',role:'status'});
+ i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(!/\.(xlsx|xls|csv)$/i.test(f.name)){av.textContent='Esse arquivo não é o relatório. Escolha o arquivo que veio no e-mail.';return}av.textContent='Recebido: '+f.name;aponta(null);pronto()};
+ t.append(el('div',{class:'campo'},'O relatório que veio no e-mail'),lab,i,av);t._principal=lab;return t}
+function escolher(id,semRolar){
+ ATUAL=id;const s=S()[id],box=$('#passos');box.innerHTML='';$('#pronto').hidden=true;
+ document.querySelectorAll('.sis').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false'));
+ const topo=el('div',{class:'topo'});topo.append(el('b',{},esc(s.curto||s.nome)));
+ const tr=el('button',{class:'troca',type:'button','data-acao':'trocar'},'Trocar');tr.onclick=()=>$('#escolha').scrollIntoView({behavior:'smooth'});topo.append(tr);box.append(topo);
+ const modo=el('div',{class:'modo'},'<span>Você vai fazer no:</span>');
+ [['cel','Celular'],['pc','Computador']].forEach(([k,n])=>{const b=el('button',{type:'button','data-modo':k,'aria-pressed':String((k==='cel')===CEL)},n);b.onclick=()=>{CEL=(k==='cel');escolher(ATUAL,true)};modo.append(b)});
+ box.append(modo);
+ let lista=[],principal;
+ const FIM_COLAR=()=>{const t=colar();principal=t._principal;if(s.fim==='ambos'){t.append(el('p',{class:'dica'},'Recebeu uma planilha em vez de link? Envie o arquivo aqui.'),...Array.from(planilha().childNodes))}return t};
+ if(s.suporte){
+  lista=[['Peça o link ao suporte',[...s.intro,'Copie a mensagem.','Depois {t} no botão verde.','O WhatsApp abre com a mensagem pronta.','Escolha o contato do suporte e aperte enviar.'],suporte(s.suporte)],
+   ['Copie o link e cole aqui',['Quando o suporte responder, copie o link.',CEL?'Segure o dedo no link e toque em “Copiar”.':'Clique com o botão direito no link e depois em “Copiar”.',...COLAR_L],FIM_COLAR()]]}
+ else{
+  lista=s.passos.map(p=>[p[0],p[1],p[2]?cena(p[2]):null]);
+  const u=lista[lista.length-1];
+  if(s.fim==='planilha'){const t=planilha();principal=t._principal;u[2]=[u[2],t]}else u[2]=[u[2],FIM_COLAR()]}
+ const tot=lista.length+1;
+ lista.forEach((p,k)=>box.append(passo(k+2,tot,p[0],p[1],p[2])));
+ box.hidden=false;
+ aponta(s.suporte?box.querySelector('[data-acao=copiarmsg]'):principal);
+ if(semRolar)return;
+ const alvo=box.querySelector('.passo');if(alvo&&alvo.scrollIntoView)alvo.scrollIntoView({behavior:'smooth',block:'start'})}
+function pronto(){const p=$('#pronto');p.hidden=false;if(p.scrollIntoView)p.scrollIntoView({behavior:'smooth'})}
+ORDEM.forEach(id=>{const b=el('button',{class:'sis'+(id==='portal'||id==='outro'?' largo':''),type:'button','data-id':id,'aria-pressed':'false'},esc(S()[id].nome));b.onclick=()=>escolher(id);$('#grade').append(b)});
+$('#denovo').onclick=()=>{$('#pronto').hidden=true;$('#escolha').scrollIntoView({behavior:'smooth'})};
+$('#gravar').onclick=()=>pedirAoApp({ir:'anunciar'});
+</script>
+</body></html>
