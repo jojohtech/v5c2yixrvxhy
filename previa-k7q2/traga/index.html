@@ -134,13 +134,14 @@ h2{font-size:clamp(30px,7vw,42px);line-height:1.1;margin:0 0 12px;letter-spacing
 </section>
 </main>
 <script>
+/* Johann 24/12: nada que o corretor manda ao suporte do sistema cita o Entre Aqui (entrar low profile). */
 /* tema e conversa com o app */
 const temaDe=t=>{document.documentElement.dataset.tema=t==='escuro'?'escuro':'claro'};
 temaDe(new URLSearchParams(location.search).get('tema'));
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.tema)temaDe(e.data.tema)});
 const pedirAoApp=msg=>{try{if(window.parent!==window)window.parent.postMessage(msg,location.origin)}catch(e){}};
-const MSG_LINK='Olá! Quero colocar meus imóveis no Entre Aqui. Pode me mandar o link de integração com portais (o link do XML dos meus imóveis)?';
-const MSG_OUTRO='Olá! Quero levar meus anúncios para o Entre Aqui. Pode me mandar o link de integração com portais (o XML dos meus imóveis)? Se não tiver, pode me mandar uma planilha com todos os meus anúncios?';
+const MSG_LINK='Olá! Pode me mandar o link de integração com portais (o link do XML dos meus imóveis)?';
+const MSG_OUTRO='Olá! Pode me mandar o link de integração com portais (o XML dos meus imóveis)? Se não tiver, pode me mandar uma planilha com todos os meus anúncios?';
 let CEL=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||window.innerWidth<700;
 let ATUAL=null;
 const VEL=()=>window.__VEL||1;
@@ -189,7 +190,7 @@ const C={
  can2:()=>({h:moldura(CAN,'<div class="tit">Início</div><div class="linha">Bom dia!</div>'),s:nav(CAN,'Anúncios')}),
  can3:()=>({h:moldura({...CAN,sel:'Anúncios'},'<div class="tit">Anúncios</div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="bt claro">Filtrar</span><span class="bt" data-k="exp">Exportar relatório</span></div><div class="linha">Apartamento · 2 quartos</div><div class="linha">Casa · 3 quartos</div><div class="modal" data-k="modal" hidden><b>Exportar relatório</b><div class="linha">Apenas anúncios filtrados</div><div class="linha" data-k="todos">Todos os anúncios</div></div>'),s:[{k:'exp',abre:'modal'},{k:'todos',marca:1,aviso:'O link vai chegar no seu e-mail'}]}),
  mail:()=>({h:moldura(MAIL,'<div class="tit">Caixa de entrada</div><div class="linha" data-k="mail"><span><b>Canal Pro</b><br>Seu relatório está pronto</span><span>›</span></div><div class="linha">Outro e-mail</div><div class="modal" data-k="aberto" hidden><b>Seu relatório está pronto</b><span class="campo-app" data-k="lk">link do relatório</span></div>'),s:[{k:'mail',abre:'aberto'},{k:'lk',aviso:'Arquivo salvo'}]}),
- wa:()=>({h:`<div class="app wa-app"><div class="topo-app"><span>WhatsApp · Enviar para…</span></div><div class="corpo" style="flex-direction:column"><div data-k="lista"><div class="contato" data-k="sup"><span class="av"></span><b>Suporte do meu sistema</b></div><div class="contato"><span class="av"></span>Maria</div><div class="contato"><span class="av"></span>João</div></div><div data-k="chat" hidden style="flex:1;display:flex;flex-direction:column"><div class="chat"><div class="msg" data-k="bolha" hidden>Olá! Quero colocar meus imóveis no Entre Aqui. Pode me mandar o link…</div></div><div class="base"><div class="digita" data-k="digita">Olá! Quero colocar meus imóveis no Entre Aqui. Pode me mandar o link…</div><div class="env" data-k="env">➤</div></div></div></div></div>`,s:[{k:'sup',abre:'chat',fecha:'lista'},{k:'env',abre:'bolha',fecha:'digita',aviso:'Mensagem enviada'}]})
+ wa:()=>({h:`<div class="app wa-app"><div class="topo-app"><span>WhatsApp · Enviar para…</span></div><div class="corpo" style="flex-direction:column"><div data-k="lista"><div class="contato" data-k="sup"><span class="av"></span><b>Suporte do meu sistema</b></div><div class="contato"><span class="av"></span>Maria</div><div class="contato"><span class="av"></span>João</div></div><div data-k="chat" hidden style="flex:1;display:flex;flex-direction:column"><div class="chat"><div class="msg" data-k="bolha" hidden>Olá! Pode me mandar o link de integração com portais…</div></div><div class="base"><div class="digita" data-k="digita">Olá! Pode me mandar o link de integração com portais…</div><div class="env" data-k="env">➤</div></div></div></div></div>`,s:[{k:'sup',abre:'chat',fecha:'lista'},{k:'env',abre:'bolha',fecha:'digita',aviso:'Mensagem enviada'}]})
 };
 /* ---------- animação do dedinho / setinha ---------- */
 const MAO='<span class="mao">👆</span>';
