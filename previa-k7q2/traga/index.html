@@ -41,6 +41,7 @@ h2{font-size:clamp(30px,7vw,42px);line-height:1.1;margin:0 0 12px;letter-spacing
 .topo b{font-size:22px}
 .troca{background:none;border:0;color:var(--ac);font-weight:700;font-size:18px;font-family:inherit;text-decoration:underline;cursor:pointer;padding:10px 0}
 .campo{min-height:64px;border-radius:18px;border:2px dashed var(--line);display:flex;align-items:center;padding:0 22px;color:#8b909c;font-size:18px;background:var(--card)}
+.fale{display:grid;gap:12px;justify-items:start;padding:36px 0 10px;border-top:1px solid var(--line)}
 .dica{font-size:18px;color:var(--ink2);margin:0}
 .ent{width:100%;min-height:64px;border-radius:18px;border:2px solid var(--line);padding:0 18px;font-size:18px;font-family:inherit;background:var(--card);color:var(--ink)}
 .ent::placeholder{color:#a9aeb8}
@@ -334,6 +335,9 @@ function escolher(id,semRolar){
   if(s.fim==='planilha'){const t=planilha();principal=t._principal;u[2]=[u[2],t]}else u[2]=[u[2],FIM_COLAR()]}
  const tot=lista.length+1;
  lista.forEach((p,k)=>box.append(passo(k+2,tot,p[0],p[1],p[2])));
+ /* Johann 25/12: no fim de todo passo a passo, "não conseguiu, fale conosco" abre o Suporte do app */
+ const fc=el('section',{class:'fale'});fc.append(el('p',{class:'dica'},'Não conseguiu? A gente te ajuda.'));
+ const bf=el('button',{class:'btn claro',type:'button','data-acao':'fale'},'Fale conosco');bf.onclick=()=>pedirAoApp({ir:'suporte'});fc.append(bf);box.append(fc);
  box.hidden=false;
  aponta(s.suporte?box.querySelector('[data-acao=copiarmsg]'):principal);
  if(semRolar)return;
