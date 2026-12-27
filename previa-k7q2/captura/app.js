@@ -56,7 +56,7 @@ function novoEstado(modo) {
   return {
     modo, inicio: null, inicioISO: null, fimISO: null, gravando: false,
     comodos: new Map(), atual: null, posturas: [], poses: [], gps: [],
-    alturaChao: null, avisos: {}, pedacos: [], tremida: false, ultimoAviso: null,
+    alturaChao: null, avisos: {}, porta: null, pedacos: [], tremida: false, ultimoAviso: null,
     avaliar: novoAvaliadorDeNitidez(),
   };
 }
@@ -66,6 +66,9 @@ function entrarNoComodo(nome, origem) {
   const e = estado;
   if (!nome || e.atual === nome) return;
   const t = segundos();
+  // O trecho da porta de entrada (filmada de fora) vai do início até o
+  // primeiro cômodo dito. O tour 3D abre com essa porta (Johann, 25/12).
+  if (e.porta && e.porta.ate == null) e.porta.ate = arredondar(t, 1);
   const anterior = e.comodos.get(e.atual);
   if (anterior) anterior.trechos.at(-1).ate = arredondar(t, 1);
   let c = e.comodos.get(nome);
@@ -90,7 +93,8 @@ function mostrarPergunta() {
     .filter((x) => x !== c && fracao(x.cobertura) < COMODO_COMPLETO).map((x) => x.nome);
   const resto = faltam.length ? ` · falta: ${faltam.join(", ")}` : "";
   let texto;
-  if (!c) texto = "Em qual cômodo você está? Diga o nome.";
+  if (!c && estado?.gravando) texto = "Filme a porta de entrada, de fora, e entre. Lá dentro, diga o nome do cômodo.";
+  else if (!c) texto = "Comece do lado de fora, filmando a porta de entrada.";
   else if (fracao(c.cobertura) >= COMODO_COMPLETO) texto = `${c.nome} aprovado. No próximo, diga o nome.${resto}`;
   else texto = `${c.nome}: ${Math.round(fracao(c.cobertura) * 100)}%${resto}`;
   if ($("pergunta-texto").textContent !== texto) $("pergunta-texto").textContent = texto;
@@ -267,6 +271,8 @@ function comecarGravacao() {
   estado.inicio = performance.now();
   estado.inicioISO = new Date().toISOString();
   estado.gravador.start(1000);
+  estado.porta = { de: 0, ate: null };
+  mostrarPergunta();
   $("gravar").classList.add("gravando");
   $("gravar").setAttribute("aria-label", "Terminar");
   pegarGps();
@@ -283,6 +289,7 @@ function pararGravacao() {
   estado.fimISO = new Date().toISOString();
   const c = estado.comodos.get(estado.atual);
   if (c) c.trechos.at(-1).ate = arredondar(segundos(), 1);
+  if (estado.porta?.ate == null) estado.porta = { de: 0, ate: null, faltou: true };
   clearInterval(estado.relogio);
   pararDeOuvir();
   pegarGps();
@@ -303,6 +310,7 @@ function pacote() {
     tipoDoVideo: e.tipo,
     mao: document.body.classList.contains("canhoto") ? "esquerda" : "direita",
     posturas: e.posturas,
+    porta: e.porta,
     comodos: [...e.comodos.values()].map((c) => ({
       nome: c.nome,
       aprovado: fracao(c.cobertura) >= COMODO_COMPLETO,
@@ -339,6 +347,11 @@ function terminar() {
       `${c.areaMedida ? ` · cerca de ${c.areaMedida} m²` : ""}${c.aprovado || !c.trechos.length ? "" : " · faltou completar"}</small>`;
     return li;
   }));
+  const p = dados.porta;
+  const portaOk = p && !p.faltou && p.ate - p.de >= 3;
+  const portaLi = document.createElement("li");
+  portaLi.innerHTML = `<b>${portaOk ? "✓ " : ""}Porta de entrada</b><small>${portaOk ? `${Math.round(p.ate - p.de)} s, filmada de fora` : "faltou filmar a porta de fora antes de entrar"}</small>`;
+  lista.prepend(portaLi);
   const linhas = [
     ["Duração", `${Math.floor(dados.duracao / 60)} min ${Math.round(dados.duracao % 60)} s`],
     ["Início", new Date(dados.inicio).toLocaleString("pt-BR")],
