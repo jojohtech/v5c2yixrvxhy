@@ -12,7 +12,7 @@ window.ENTRE_AQUI_LOGIN = {
     chavePublica: "sb_publishable_EYxKkIHxb2Op3yjY7T4vhA_FThbyKjt",
   },
   ligar: { envio3d: false, iaVideo: false },
-  google: false,
+  google: true,
   codigoNoEmail: false,
   modelos3d: "",
 };
