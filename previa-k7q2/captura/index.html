@@ -61,6 +61,12 @@
       <ul id="fotos-lista" class="lista"></ul>
     </div>
     <p class="nota">O 3D e a planta saem desse vídeo no processamento. A escala sai cruzando portas, espelhos de tomada e outras medidas padrão da casa; a trena e as fotos, se tiver, conferem. Depois que o 3D e a planta ficam prontos, o vídeo e as fotos são apagados.</p>
+    <div id="teste3d" class="trena" hidden>
+      <p><b>Teste do 3D.</b> Manda este vídeo para a GPU montar algumas versões do 3D, para comparar. Não vai para anúncio.</p>
+      <button id="teste3d-mandar" class="botao" type="button">Mandar para o teste do 3D</button>
+      <p id="teste3d-nota" class="nota" role="status" hidden></p>
+      <a id="teste3d-ver" class="botao" hidden>Ver o teste do 3D</a>
+    </div>
     <div class="acoes">
       <a id="baixar-video" class="botao" download>Baixar o vídeo</a>
       <a id="baixar-dados" class="botao" download>Baixar os dados</a>
@@ -69,6 +75,8 @@
   </section>
 
   <canvas id="amostra" width="96" height="72" hidden></canvas>
+  <!-- endereço do Supabase (só a prévia tem); sem ele, o teste do 3D não aparece -->
+  <script src="../../config-login.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

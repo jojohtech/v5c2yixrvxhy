@@ -14,6 +14,7 @@ import {
   direcaoDaCamera, direcaoDoQuaternion, fatiasCompletas, formatoDoVideo, fracao,
   lerFotoDeMedida, nitidez, novaCobertura, novoAvaliadorDeNitidez, registrar,
 } from "./logica.js";
+import * as envio3d from "./envio3d.js";
 
 const $ = (id) => document.getElementById(id);
 const AVISOS = {
@@ -378,8 +379,36 @@ function terminar() {
   estado.fotos = [];
   $("trena-ok").hidden = true;
   $("trena-cm").value = "";
+  estado.video = video;
+  $("teste3d").hidden = !(video.size && envio3d.config() && envio3d.temConta());
+  $("teste3d-mandar").hidden = false;
+  $("teste3d-mandar").disabled = false;
+  $("teste3d-nota").hidden = true;
+  $("teste3d-ver").hidden = true;
   mostrarTela("tela-resumo");
 }
+
+$("teste3d-mandar").addEventListener("click", async () => {
+  const botao = $("teste3d-mandar");
+  const nota = $("teste3d-nota");
+  botao.disabled = true;
+  nota.hidden = false;
+  try {
+    const nome = (estado.dados?.comodos ?? []).map((c) => c.nome).slice(0, 3).join(", ");
+    const id = await envio3d.mandar(estado.video, {
+      nome,
+      aoAndar: ({ parte, total }) => { nota.textContent = total > 1 ? `Enviando a parte ${parte} de ${total}…` : "Enviando…"; },
+    });
+    nota.textContent = "Enviado. A GPU pega um vídeo por vez, de hora em hora, e monta as versões em algumas horas.";
+    botao.hidden = true;
+    const ver = $("teste3d-ver");
+    ver.href = `../#teste-3d?id=${id}`;
+    ver.hidden = false;
+  } catch (erro) {
+    nota.textContent = `Não deu para enviar: ${erro?.message ?? erro}. Tente de novo.`;
+    botao.disabled = false;
+  }
+});
 
 function guardarDados() {
   $("baixar-dados").href = URL.createObjectURL(new Blob([JSON.stringify(estado.dados, null, 1)], { type: "application/json" }));
