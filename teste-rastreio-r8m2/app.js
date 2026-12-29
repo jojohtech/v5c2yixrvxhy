@@ -1,16 +1,19 @@
 // Teste do rastreio: liga o motor do 8th Wall, lê a pose do celular a cada
-// quadro, pergunta à cena onde estão as superfícies numa grade de pontos da
-// tela e pinta de verde os cubinhos já vistos. Mostra os números do teste.
+// quadro e acha pontos do cômodo numa grade da tela. Com os pontos monta a
+// caixa do cômodo; o que a câmera enquadra dessa caixa fica amarelo, e
+// enquadrado de ângulos diferentes, nítido e de perto, fica verde. Mostra os números.
 
 import {
-  alvoMaisPerto, anguloDaSeta, areas, corDoCubo, distancia, fracaoOlhada, frente, inverterPose,
-  marcar, matrizDaPose, novaBussola, novaGrade, olhar, projetar, quadrosPorSegundo, LADO,
+  alvoMaisPerto, anguloDaSeta, areas, corDoCubo, distancia, enquadrar, faltando, fracaoOlhada, frente,
+  inverterPose, matrizDaPose, montarCaixa, quadroTremido, novaBussola, novaGrade, olhar, pedacosDaCaixa, projetar,
+  quadrosPorSegundo, registrarCamera, registrarPonto, LADO,
 } from "./logica.js";
 
 const $ = (id) => document.getElementById(id);
 const t = {
   grade: novaGrade(), tempos: [], inicio: 0, pose: null, projecao: null, status: "-", motivo: "",
   partida: null, medir: null, medida: null, quadros: 0, amostras: 0, perdas: 0,
+  caixa: null, pedacos: [], ultimaCaixa: -1e9, poseAnterior: null, tremido: false,
   bussola: novaBussola(), ultimoNovo: 0, normalDesde: null, jaNormal: false, seta: null, aviso: null,
 };
 window.__teste = t; // para os testes
@@ -21,13 +24,13 @@ for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) AMOSTRAS.push([(i + 0.5)
 
 // Só pontos reais da cena (FEATURE_POINT). O "ESTIMATED_SURFACE" do motor é
 // um chão estimado: apontando para a parede, ele devolveria um chão atrás
-// dela e pintaria chão errado.
+// dela. Os pontos só montam a caixa; quem pinta é o enquadramento.
 function amostrar(XR8) {
   if (!t.pose) return;
   for (let k = 0; k < 7; k++) {
     const [x, y] = AMOSTRAS[(t.amostras++ * 1) % AMOSTRAS.length];
     const acertos = XR8.XrController.hitTest(x, y, ["FEATURE_POINT"]) || [];
-    if (acertos[0]?.position && marcar(t.grade, acertos[0].position, t.pose.p)) t.ultimoNovo = performance.now();
+    if (acertos[0]?.position) registrarPonto(t.grade, acertos[0].position, t.pose.p);
   }
 }
 
@@ -44,11 +47,12 @@ function atualizarAvisos() {
   else if (!t.jaNormal || agora - t.normalDesde < 5000) aviso = "Comece de fora, filmando a porta de entrada: ela dá a escala";
   else if (!t.medir && t.pose && agora - t.ultimoNovo > 2500) {
     const dir = frente(t.pose.q);
-    const alvo = alvoMaisPerto(t.pose.p, dir, t.grade, t.bussola);
+    const alvo = alvoMaisPerto(t.pose.p, dir, t.grade, t.bussola, t.pedacos.length ? faltando(t.grade, t.pedacos) : null);
     if (alvo) {
       const n = Math.hypot(alvo.direcao.x, alvo.direcao.y, alvo.direcao.z) || 1;
       const sobe = alvo.direcao.y / n;
-      const texto = alvo.tipo === "amarelo" ? "Filme o amarelo de outro lugar"
+      const FALTA = { "outro-angulo": "Filme daqui de outro ângulo", perto: "Chegue mais perto", devagar: "Mais devagar" };
+      const texto = alvo.tipo === "amarelo" ? FALTA[alvo.falta] ?? "Filme de outro ângulo"
         : sobe > 0.8 ? "Falta o teto" : sobe < -0.8 ? "Falta o chão" : "Falta filmar ali";
       t.seta = { alvo: alvo.direcao, texto };
     }
@@ -73,14 +77,32 @@ const modulo = (XR8) => ({
     t.status = r.trackingStatus ?? t.status;
     t.motivo = r.trackingReason ?? "";
     if (r.position && r.rotation) {
-      t.pose = { p: { ...r.position }, q: { ...r.rotation } };
+      const agora = { p: { ...r.position }, q: { ...r.rotation }, t: performance.now() };
+      t.tremido = quadroTremido(t.poseAnterior, agora);
+      t.poseAnterior = agora;
+      t.pose = { p: agora.p, q: agora.q };
       if (t.partida) {
         const d = distancia(t.partida, r.position);
         t.derivaAgora = d;
       }
     }
     if (r.intrinsics) t.projecao = r.intrinsics;
-    if (t.status === "NORMAL" && t.pose) olhar(t.bussola, frente(t.pose.q));
+    if (t.status === "NORMAL" && t.pose) {
+      olhar(t.bussola, frente(t.pose.q));
+      registrarCamera(t.grade, t.pose.p);
+    }
+    // A caixa do cômodo é refeita uma vez por segundo, com os pontos novos.
+    if (performance.now() - t.ultimaCaixa > 1000) {
+      t.ultimaCaixa = performance.now();
+      t.caixa = montarCaixa(t.grade);
+      t.pedacos = t.caixa ? pedacosDaCaixa(t.caixa) : [];
+    }
+    // Enquadramento a cada 3 quadros (cerca de 10 por segundo).
+    if (t.status === "NORMAL" && t.pose && t.projecao && t.pedacos.length && t.quadros % 3 === 0) {
+      const { w, h } = tamanho();
+      const vista = inverterPose(matrizDaPose(t.pose.p, t.pose.q));
+      if (enquadrar(t.grade, t.pedacos, t.pose.p, t.projecao, vista, w, h, t.tremido) > 0) t.ultimoNovo = performance.now();
+    }
     atualizarAvisos();
     // Amostra um quadro sim, um não, para não esquentar o celular à toa.
     if (t.status === "NORMAL" && t.quadros % 2 === 0) amostrar(XR8);
@@ -95,11 +117,14 @@ const modulo = (XR8) => ({
 // ---------- desenho ----------
 const tela = $("verde");
 const ctx = tela.getContext("2d");
-function desenhar() {
-  // Até 2x de densidade: no iPhone, 3x deixaria a tela 2,25 vezes mais pesada.
+// Até 2x de densidade: no iPhone, 3x deixaria a tela 2,25 vezes mais pesada.
+function tamanho() {
   const escala = Math.min(2, devicePixelRatio || 1);
-  const w = Math.round(innerWidth * escala);
-  const h = Math.round(innerHeight * escala);
+  return { escala, w: Math.round(innerWidth * escala), h: Math.round(innerHeight * escala) };
+}
+
+function desenhar() {
+  const { escala, w, h } = tamanho();
   if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
   ctx.clearRect(0, 0, w, h);
   if (t.pose && t.projecao) {
@@ -117,13 +142,14 @@ function desenhar() {
     }
     if (t.seta) desenharSeta(vista, w, h, escala);
   }
-  const a = areas(t.grade);
+  const a = areas(t.grade, t.pedacos);
   const m2 = (v) => v.toFixed(1).replace(".", ",");
   const seg = t.inicio ? Math.round((performance.now() - t.inicio) / 1000) : 0;
   $("painel").innerHTML =
     `Rastreio: <b>${t.status === "NORMAL" ? "ok" : t.status === "LIMITED" ? "fraco" : t.status}</b>${t.motivo && t.status !== "NORMAL" ? ` (${t.motivo})` : ""}` +
     ` · ${Math.round(quadrosPorSegundo(t.tempos))} quadros/s · ${seg} s · perdeu ${t.perdas}x<br>` +
-    `Direções olhadas: ${Math.round(fracaoOlhada(t.bussola) * 100)}% · Verde: parede ${m2(a.parede)} m² · chão ${m2(a.chao)} m² · teto ${m2(a.teto)} m²` +
+    `Cômodo: ${t.caixa ? `${m2(t.caixa.area)} m² de chão` : "achando as paredes"} · olhado ${Math.round(fracaoOlhada(t.bussola) * 100)}%<br>` +
+    `Verde: parede ${m2(a.parede)} m² · chão ${m2(a.chao)} m² · teto ${m2(a.teto)} m²` +
     (t.medida != null ? `<br>Medida tocada: <b>${Math.round(t.medida * 100)} cm</b>` : "") +
     (t.partida ? `<br>Distância do ponto de partida: <b>${Math.round((t.derivaAgora ?? 0) * 100)} cm</b>` : "");
 }
@@ -166,7 +192,9 @@ $("partida").addEventListener("click", () => {
   t.derivaAgora = 0;
   ajuda("Dê a volta no cômodo e volte a este mesmo lugar", 3000);
 });
-$("limpar").addEventListener("click", () => { t.grade = novaGrade(); t.bussola = novaBussola(); });
+$("limpar").addEventListener("click", () => {
+  t.grade = novaGrade(); t.bussola = novaBussola(); t.caixa = null; t.pedacos = []; t.ultimaCaixa = -1e9;
+});
 tela.style.pointerEvents = "auto";
 tela.addEventListener("click", (ev) => {
   if (!t.medir || !window.XR8) return;
