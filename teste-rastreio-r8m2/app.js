@@ -3,14 +3,15 @@
 // tela e pinta de verde os cubinhos já vistos. Mostra os números do teste.
 
 import {
-  areas, corDoCubo, distancia, inverterPose, marcar, matrizDaPose, novaGrade, projetar,
-  quadrosPorSegundo, registrarAltura, LADO,
+  alvoMaisPerto, anguloDaSeta, areas, corDoCubo, distancia, fracaoOlhada, frente, inverterPose,
+  marcar, matrizDaPose, novaBussola, novaGrade, olhar, projetar, quadrosPorSegundo, LADO,
 } from "./logica.js";
 
 const $ = (id) => document.getElementById(id);
 const t = {
   grade: novaGrade(), tempos: [], inicio: 0, pose: null, projecao: null, status: "-", motivo: "",
   partida: null, medir: null, medida: null, quadros: 0, amostras: 0, perdas: 0,
+  bussola: novaBussola(), ultimoNovo: 0, normalDesde: null, jaNormal: false, seta: null, aviso: null,
 };
 window.__teste = t; // para os testes
 
@@ -26,7 +27,36 @@ function amostrar(XR8) {
   for (let k = 0; k < 7; k++) {
     const [x, y] = AMOSTRAS[(t.amostras++ * 1) % AMOSTRAS.length];
     const acertos = XR8.XrController.hitTest(x, y, ["FEATURE_POINT"]) || [];
-    if (acertos[0]?.position) marcar(t.grade, acertos[0].position, t.pose.p);
+    if (acertos[0]?.position && marcar(t.grade, acertos[0].position, t.pose.p)) t.ultimoNovo = performance.now();
+  }
+}
+
+// Os três avisos. Só um aparece por vez, o mais importante primeiro.
+function atualizarAvisos() {
+  const agora = performance.now();
+  t.seta = null;
+  if (t.status === "NORMAL") {
+    if (t.normalDesde == null) t.normalDesde = agora;
+    t.jaNormal = true;
+  } else t.normalDesde = null;
+  let aviso = null;
+  if (t.jaNormal && t.status !== "NORMAL") aviso = "Perdeu o rastreio: volte para onde já está verde";
+  else if (!t.jaNormal || agora - t.normalDesde < 5000) aviso = "Comece de fora, filmando a porta de entrada: ela dá a escala";
+  else if (!t.medir && t.pose && agora - t.ultimoNovo > 2500) {
+    const dir = frente(t.pose.q);
+    const alvo = alvoMaisPerto(t.pose.p, dir, t.grade, t.bussola);
+    if (alvo) {
+      const n = Math.hypot(alvo.direcao.x, alvo.direcao.y, alvo.direcao.z) || 1;
+      const sobe = alvo.direcao.y / n;
+      const texto = alvo.tipo === "amarelo" ? "Filme o amarelo de outro lugar"
+        : sobe > 0.8 ? "Falta o teto" : sobe < -0.8 ? "Falta o chão" : "Falta filmar ali";
+      t.seta = { alvo: alvo.direcao, texto };
+    }
+  }
+  if (aviso !== t.aviso) {
+    t.aviso = aviso;
+    if (aviso) ajuda(aviso);
+    else if (!t.medir) $("ajuda").hidden = true;
   }
 }
 
@@ -50,6 +80,8 @@ const modulo = (XR8) => ({
       }
     }
     if (r.intrinsics) t.projecao = r.intrinsics;
+    if (t.status === "NORMAL" && t.pose) olhar(t.bussola, frente(t.pose.q));
+    atualizarAvisos();
     // Amostra um quadro sim, um não, para não esquentar o celular à toa.
     if (t.status === "NORMAL" && t.quadros % 2 === 0) amostrar(XR8);
     desenhar();
@@ -83,6 +115,7 @@ function desenhar() {
       ctx.fillRect(s.x - lado / 2, s.y - lado / 2, lado, lado);
       if (++n > 4000) break;
     }
+    if (t.seta) desenharSeta(vista, w, h, escala);
   }
   const a = areas(t.grade);
   const m2 = (v) => v.toFixed(1).replace(".", ",");
@@ -90,9 +123,34 @@ function desenhar() {
   $("painel").innerHTML =
     `Rastreio: <b>${t.status === "NORMAL" ? "ok" : t.status === "LIMITED" ? "fraco" : t.status}</b>${t.motivo && t.status !== "NORMAL" ? ` (${t.motivo})` : ""}` +
     ` · ${Math.round(quadrosPorSegundo(t.tempos))} quadros/s · ${seg} s · perdeu ${t.perdas}x<br>` +
-    `Visto o suficiente: parede ${m2(a.parede)} m² · chão ${m2(a.chao)} m² · teto ${m2(a.teto)} m²` +
+    `Direções olhadas: ${Math.round(fracaoOlhada(t.bussola) * 100)}% · Verde: parede ${m2(a.parede)} m² · chão ${m2(a.chao)} m² · teto ${m2(a.teto)} m²` +
     (t.medida != null ? `<br>Medida tocada: <b>${Math.round(t.medida * 100)} cm</b>` : "") +
     (t.partida ? `<br>Distância do ponto de partida: <b>${Math.round((t.derivaAgora ?? 0) * 100)} cm</b>` : "");
+}
+
+function desenharSeta(vista, w, h, escala) {
+  const centro = { x: w / 2, y: h / 2 };
+  const p = t.pose.p;
+  const ponto = { x: p.x + t.seta.alvo.x * 2, y: p.y + t.seta.alvo.y * 2, z: p.z + t.seta.alvo.z * 2 };
+  const naTela = projetar(ponto, t.projecao, vista, w, h);
+  const ang = anguloDaSeta(naTela, centro, frente(t.pose.q), t.seta.alvo);
+  const r = 70 * escala;
+  ctx.save();
+  ctx.translate(centro.x, centro.y);
+  ctx.rotate(ang);
+  ctx.fillStyle = "rgba(245, 200, 40, 0.95)";
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.lineTo(r - 28 * escala, -18 * escala);
+  ctx.lineTo(r - 28 * escala, 18 * escala);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(20 * escala, -6 * escala, r - 48 * escala, 12 * escala);
+  ctx.restore();
+  ctx.font = `${15 * escala}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fff";
+  ctx.fillText(t.seta.texto, centro.x, centro.y + 110 * escala);
 }
 
 // ---------- botões ----------
@@ -108,7 +166,7 @@ $("partida").addEventListener("click", () => {
   t.derivaAgora = 0;
   ajuda("Dê a volta no cômodo e volte a este mesmo lugar", 3000);
 });
-$("limpar").addEventListener("click", () => { t.grade = novaGrade(); });
+$("limpar").addEventListener("click", () => { t.grade = novaGrade(); t.bussola = novaBussola(); });
 tela.style.pointerEvents = "auto";
 tela.addEventListener("click", (ev) => {
   if (!t.medir || !window.XR8) return;
