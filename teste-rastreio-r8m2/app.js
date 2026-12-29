@@ -3,14 +3,14 @@
 // tela e pinta de verde os cubinhos já vistos. Mostra os números do teste.
 
 import {
-  areas, distancia, inverterPose, marcar, matrizDaPose, novaGrade, projetar,
+  areas, corDoCubo, distancia, inverterPose, marcar, matrizDaPose, novaGrade, projetar,
   quadrosPorSegundo, registrarAltura, LADO,
 } from "./logica.js";
 
 const $ = (id) => document.getElementById(id);
 const t = {
   grade: novaGrade(), tempos: [], inicio: 0, pose: null, projecao: null, status: "-", motivo: "",
-  partida: null, medir: null, medida: null, maiorDeriva: null, quadros: 0,
+  partida: null, medir: null, medida: null, quadros: 0, amostras: 0, perdas: 0,
 };
 window.__teste = t; // para os testes
 
@@ -18,11 +18,14 @@ window.__teste = t; // para os testes
 const AMOSTRAS = [];
 for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) AMOSTRAS.push([(i + 0.5) / 5, (j + 0.5) / 7]);
 
+// Só pontos reais da cena (FEATURE_POINT). O "ESTIMATED_SURFACE" do motor é
+// um chão estimado: apontando para a parede, ele devolveria um chão atrás
+// dela e pintaria chão errado.
 function amostrar(XR8) {
   if (!t.pose) return;
   for (let k = 0; k < 7; k++) {
-    const [x, y] = AMOSTRAS[(t.quadros * 7 + k) % AMOSTRAS.length];
-    const acertos = XR8.XrController.hitTest(x, y, ["FEATURE_POINT", "ESTIMATED_SURFACE"]) || [];
+    const [x, y] = AMOSTRAS[(t.amostras++ * 1) % AMOSTRAS.length];
+    const acertos = XR8.XrController.hitTest(x, y, ["FEATURE_POINT"]) || [];
     if (acertos[0]?.position) marcar(t.grade, acertos[0].position, t.pose.p);
   }
 }
@@ -36,19 +39,23 @@ const modulo = (XR8) => ({
     t.quadros++;
     t.tempos.push(performance.now());
     if (t.tempos.length > 30) t.tempos.shift();
+    if (t.status === "NORMAL" && r.trackingStatus && r.trackingStatus !== "NORMAL") t.perdas++;
     t.status = r.trackingStatus ?? t.status;
     t.motivo = r.trackingReason ?? "";
     if (r.position && r.rotation) {
       t.pose = { p: { ...r.position }, q: { ...r.rotation } };
-      registrarAltura(t.grade, r.position.y);
       if (t.partida) {
         const d = distancia(t.partida, r.position);
         t.derivaAgora = d;
       }
     }
     if (r.intrinsics) t.projecao = r.intrinsics;
-    if (t.status === "NORMAL") amostrar(XR8);
+    // Amostra um quadro sim, um não, para não esquentar o celular à toa.
+    if (t.status === "NORMAL" && t.quadros % 2 === 0) amostrar(XR8);
     desenhar();
+  },
+  onCameraStatusChange: ({ status }) => {
+    if (status === "failed") mostrarErro("a câmera não abriu. Libere a câmera para este site nos ajustes do Safari e recarregue.");
   },
   onException: (e) => mostrarErro(String(e?.message ?? e)),
 });
@@ -57,17 +64,21 @@ const modulo = (XR8) => ({
 const tela = $("verde");
 const ctx = tela.getContext("2d");
 function desenhar() {
-  const w = (tela.width = innerWidth * devicePixelRatio);
-  const h = (tela.height = innerHeight * devicePixelRatio);
+  // Até 2x de densidade: no iPhone, 3x deixaria a tela 2,25 vezes mais pesada.
+  const escala = Math.min(2, devicePixelRatio || 1);
+  const w = Math.round(innerWidth * escala);
+  const h = Math.round(innerHeight * escala);
+  if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
   ctx.clearRect(0, 0, w, h);
   if (t.pose && t.projecao) {
     const vista = inverterPose(matrizDaPose(t.pose.p, t.pose.q));
     const foco = (t.projecao[5] * h) / 2;
-    ctx.fillStyle = "rgba(60, 220, 120, 0.38)";
+    const CORES = { verde: "rgba(60, 220, 120, 0.38)", amarelo: "rgba(245, 200, 40, 0.42)" };
     let n = 0;
     for (const c of t.grade.cubos.values()) {
       const s = projetar(c, t.projecao, vista, w, h);
       if (!s) continue;
+      ctx.fillStyle = CORES[corDoCubo(c)];
       const lado = Math.min(160, (LADO * foco) / s.profundidade);
       ctx.fillRect(s.x - lado / 2, s.y - lado / 2, lado, lado);
       if (++n > 4000) break;
@@ -78,8 +89,8 @@ function desenhar() {
   const seg = t.inicio ? Math.round((performance.now() - t.inicio) / 1000) : 0;
   $("painel").innerHTML =
     `Rastreio: <b>${t.status === "NORMAL" ? "ok" : t.status === "LIMITED" ? "fraco" : t.status}</b>${t.motivo && t.status !== "NORMAL" ? ` (${t.motivo})` : ""}` +
-    ` · ${Math.round(quadrosPorSegundo(t.tempos))} quadros/s · ${seg} s<br>` +
-    `Visto: parede ${m2(a.parede)} m² · chão ${m2(a.chao)} m² · teto ${m2(a.teto)} m²` +
+    ` · ${Math.round(quadrosPorSegundo(t.tempos))} quadros/s · ${seg} s · perdeu ${t.perdas}x<br>` +
+    `Visto o suficiente: parede ${m2(a.parede)} m² · chão ${m2(a.chao)} m² · teto ${m2(a.teto)} m²` +
     (t.medida != null ? `<br>Medida tocada: <b>${Math.round(t.medida * 100)} cm</b>` : "") +
     (t.partida ? `<br>Distância do ponto de partida: <b>${Math.round((t.derivaAgora ?? 0) * 100)} cm</b>` : "");
 }
@@ -92,7 +103,7 @@ $("medir").addEventListener("click", () => {
   ajuda("Toque num lado do batente da porta");
 });
 $("partida").addEventListener("click", () => {
-  if (!t.pose) return;
+  if (!t.pose || t.status !== "NORMAL") { ajuda("Espere o rastreio ficar ok para marcar o ponto", 2500); return; }
   t.partida = { ...t.pose.p };
   t.derivaAgora = 0;
   ajuda("Dê a volta no cômodo e volte a este mesmo lugar", 3000);
@@ -101,8 +112,8 @@ $("limpar").addEventListener("click", () => { t.grade = novaGrade(); });
 tela.style.pointerEvents = "auto";
 tela.addEventListener("click", (ev) => {
   if (!t.medir || !window.XR8) return;
-  const acerto = window.XR8.XrController.hitTest(ev.clientX / innerWidth, ev.clientY / innerHeight, ["FEATURE_POINT", "ESTIMATED_SURFACE"])?.[0];
-  if (!acerto?.position) { ajuda("Não achei superfície aí. Toque de novo, mais perto da porta", 2000); return; }
+  const acerto = window.XR8.XrController.hitTest(ev.clientX / innerWidth, ev.clientY / innerHeight, ["FEATURE_POINT"])?.[0];
+  if (!acerto?.position) { ajuda("Não achei ponto aí. Toque bem na quina do batente", 2000); return; }
   t.medir.push(acerto.position);
   if (t.medir.length === 1) ajuda("Agora toque no outro lado do batente");
   else {
@@ -129,9 +140,18 @@ function mostrarErro(texto) {
 
 // ---------- início ----------
 $("comecar").addEventListener("click", async () => {
-  // iPhone: giroscópio e acelerômetro só com permissão pedida num toque.
-  try { await window.DeviceMotionEvent?.requestPermission?.(); } catch {}
-  try { await window.DeviceOrientationEvent?.requestPermission?.(); } catch {}
+  // O motor só liga uma vez por página: depois de uma tentativa, recarrega.
+  if (t.rodou) { location.reload(); return; }
+  // iPhone: giroscópio e acelerômetro só com permissão pedida no próprio
+  // toque. Os dois pedidos saem juntos, antes de qualquer espera, senão o
+  // Safari perde o toque e nega o segundo.
+  const pedidos = [window.DeviceMotionEvent, window.DeviceOrientationEvent]
+    .map((E) => E?.requestPermission?.().catch(() => "denied"));
+  const respostas = await Promise.all(pedidos);
+  if (respostas.includes("denied")) {
+    mostrarErro("o Safari não liberou o movimento do celular. Recarregue a página e toque em Permitir.");
+    return;
+  }
   const XR8 = window.XR8 ?? (await Promise.race([
     new Promise((ok) => window.addEventListener("xrloaded", () => ok(window.XR8), { once: true })),
     new Promise((ok) => setTimeout(() => ok(null), 20000)),
@@ -141,6 +161,7 @@ $("comecar").addEventListener("click", async () => {
     // Escala absoluta: metros de verdade (o motor calibra com o movimento).
     XR8.XrController.configure({ scale: "absolute", enableWorldPoints: true });
     XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.XrController.pipelineModule(), modulo(XR8)]);
+    t.rodou = true;
     XR8.run({ canvas: $("camera") });
   } catch (e) {
     mostrarErro(String(e?.message ?? e));

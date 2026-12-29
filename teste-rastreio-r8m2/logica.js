@@ -5,6 +5,13 @@
 
 export const LADO = 0.15; // metros por cubinho
 export const DISTANCIA_MAXIMA = 4; // pontos mais longe que isso não contam
+// Johann (29/12): "Se tiver fraca fica amarela." Para o 3D, o que vale é ver
+// o mesmo pedaço de lugares diferentes. Cubinho visto de um lugar só fica
+// amarelo; visto de 2 lugares a pelo menos 30 cm um do outro, verde.
+export const LUGARES_PARA_VERDE = 2;
+const LUGAR = 0.3; // metros
+const lugarDe = (c) => `${Math.floor(c.x / LUGAR)},${Math.floor(c.y / LUGAR)},${Math.floor(c.z / LUGAR)}`;
+export const corDoCubo = (c) => (c.lugares.size >= LUGARES_PARA_VERDE ? "verde" : "amarelo");
 
 export const chaveDe = (p) =>
   `${Math.floor(p.x / LADO)},${Math.floor(p.y / LADO)},${Math.floor(p.z / LADO)}`;
@@ -24,10 +31,14 @@ export function registrarAltura(grade, y) {
   if (grade.alturas.length > 300) grade.alturas.shift();
 }
 
-// Chão: bem abaixo do celular; teto: bem acima; o resto é parede.
-export function tipoDoPonto(y, alturaCelular) {
-  if (y < alturaCelular - 0.9) return "chao";
-  if (y > alturaCelular + 0.9) return "teto";
+// Chão, teto ou parede pela direção do ponto visto a partir do celular: mais
+// de 45° para baixo é chão, mais de 45° para cima é teto. Não depende da altura
+// do pé-direito nem de onde o motor pôs o zero.
+export function tipoDoPonto(ponto, camera) {
+  const d = Math.hypot(ponto.x - camera.x, ponto.y - camera.y, ponto.z - camera.z) || 1;
+  const s = (ponto.y - camera.y) / d;
+  if (s < -Math.SQRT1_2) return "chao";
+  if (s > Math.SQRT1_2) return "teto";
   return "parede";
 }
 
@@ -37,21 +48,21 @@ export function marcar(grade, ponto, camera) {
   if (!(d > 0.2 && d < DISTANCIA_MAXIMA)) return false;
   const k = chaveDe(ponto);
   const c = grade.cubos.get(k);
-  if (c) { c.vezes++; return false; }
+  if (c) { c.lugares.add(lugarDe(camera)); return false; }
   grade.cubos.set(k, {
     x: (Math.floor(ponto.x / LADO) + 0.5) * LADO,
     y: (Math.floor(ponto.y / LADO) + 0.5) * LADO,
     z: (Math.floor(ponto.z / LADO) + 0.5) * LADO,
-    tipo: tipoDoPonto(ponto.y, alturaDoCelular(grade)),
-    vezes: 1,
+    tipo: tipoDoPonto(ponto, camera),
+    lugares: new Set([lugarDe(camera)]),
   });
   return true;
 }
 
-// Área aproximada vista, por tipo (cada cubinho vale uma face de 15x15 cm).
+// Área aproximada vista o suficiente (só o verde), por tipo (cada cubinho vale uma face de 15x15 cm).
 export function areas(grade) {
   const r = { parede: 0, chao: 0, teto: 0 };
-  for (const c of grade.cubos.values()) r[c.tipo] += LADO * LADO;
+  for (const c of grade.cubos.values()) if (corDoCubo(c) === "verde") r[c.tipo] += LADO * LADO;
   return r;
 }
 
