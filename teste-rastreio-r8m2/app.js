@@ -5,7 +5,7 @@
 
 import {
   alvoMaisPerto, anguloDaSeta, areas, corDoCubo, distancia, enquadrar, faltando, fracaoOlhada, frente,
-  inverterPose, matrizDaPose, montarCaixa, quadroTremido, novaBussola, novaGrade, olhar, pedacosDaCaixa, projetar,
+  inverterPose, matrizDaPose, montarCaixa, proximaPosicao, quadroTremido, situacaoNoAlvo, novaBussola, novaGrade, olhar, pedacosDaCaixa, projetar,
   quadrosPorSegundo, registrarCamera, registrarPonto, LADO,
 } from "./logica.js";
 
@@ -14,6 +14,7 @@ const t = {
   grade: novaGrade(), tempos: [], inicio: 0, pose: null, projecao: null, status: "-", motivo: "",
   partida: null, medir: null, medida: null, quadros: 0, amostras: 0, perdas: 0,
   caixa: null, pedacos: [], ultimaCaixa: -1e9, poseAnterior: null, tremido: false,
+  alvo: null, alvoDesde: 0, mirandoDesde: null, ultimaConta: -1e9, completo: false, alvosFeitos: 0,
   bussola: novaBussola(), ultimoNovo: 0, normalDesde: null, jaNormal: false, seta: null, aviso: null,
 };
 window.__teste = t; // para os testes
@@ -34,6 +35,40 @@ function amostrar(XR8) {
   }
 }
 
+// Guia (forma escolhida em 29/12): a pessoa grava livre. Quando para de
+// aparecer coisa nova, aparece um alvo no chão (onde ficar) e um quadro (para
+// onde apontar). Ao segurar o quadro na mira por 1,5 s, o alvo pula para o
+// próximo. Antes de a caixa do cômodo existir, vale a seta das direções.
+function guiar(agora) {
+  t.seta = null;
+  if (t.alvo) {
+    const sit = situacaoNoAlvo(t.alvo, t.pose);
+    t.alvo.etapa = sit.etapa;
+    if (sit.etapa === "mirando" && !t.tremido) {
+      t.mirandoDesde ??= agora;
+      if (agora - t.mirandoDesde > 1500) { t.alvo = null; t.alvosFeitos++; t.ultimaConta = -1e9; }
+    } else t.mirandoDesde = null;
+    if (t.alvo && agora - t.alvoDesde > 45000) t.alvo = null; // alvo ignorado: recalcula
+    if (t.alvo) return { ir: "Vá até o círculo no chão", apontar: "Aponte para o quadro", mirando: "Isso, segure assim" }[sit.etapa];
+  }
+  if (agora - t.ultimoNovo < 2500) return null; // aparecendo coisa nova: deixa gravar livre
+  if (t.caixa && t.pedacos.length) {
+    if (agora - t.ultimaConta > 2000) {
+      t.ultimaConta = agora;
+      const prox = proximaPosicao(t.grade, t.pedacos, t.caixa, t.pose.p);
+      t.completo = !prox;
+      if (prox) { t.alvo = prox; t.alvoDesde = agora; t.mirandoDesde = null; return "Vá até o círculo no chão"; }
+    }
+    return t.completo ? "Cômodo completo. Pode ir para o próximo" : null;
+  }
+  const alvo = alvoMaisPerto(t.pose.p, frente(t.pose.q), t.grade, t.bussola, null);
+  if (alvo) {
+    const sobe = alvo.direcao.y / (Math.hypot(alvo.direcao.x, alvo.direcao.y, alvo.direcao.z) || 1);
+    t.seta = { alvo: alvo.direcao, texto: sobe > 0.8 ? "Falta o teto" : sobe < -0.8 ? "Falta o chão" : "Falta filmar ali" };
+  }
+  return null;
+}
+
 // Os três avisos. Só um aparece por vez, o mais importante primeiro.
 function atualizarAvisos() {
   const agora = performance.now();
@@ -45,18 +80,7 @@ function atualizarAvisos() {
   let aviso = null;
   if (t.jaNormal && t.status !== "NORMAL") aviso = "Perdeu o rastreio: volte para onde já está verde";
   else if (!t.jaNormal || agora - t.normalDesde < 5000) aviso = "Comece de fora, filmando a porta de entrada: ela dá a escala";
-  else if (!t.medir && t.pose && agora - t.ultimoNovo > 2500) {
-    const dir = frente(t.pose.q);
-    const alvo = alvoMaisPerto(t.pose.p, dir, t.grade, t.bussola, t.pedacos.length ? faltando(t.grade, t.pedacos) : null);
-    if (alvo) {
-      const n = Math.hypot(alvo.direcao.x, alvo.direcao.y, alvo.direcao.z) || 1;
-      const sobe = alvo.direcao.y / n;
-      const FALTA = { "outro-angulo": "Filme daqui de outro ângulo", perto: "Chegue mais perto", devagar: "Mais devagar" };
-      const texto = alvo.tipo === "amarelo" ? FALTA[alvo.falta] ?? "Filme de outro ângulo"
-        : sobe > 0.8 ? "Falta o teto" : sobe < -0.8 ? "Falta o chão" : "Falta filmar ali";
-      t.seta = { alvo: alvo.direcao, texto };
-    }
-  }
+  else if (!t.medir && t.pose) aviso = guiar(agora);
   if (aviso !== t.aviso) {
     t.aviso = aviso;
     if (aviso) ajuda(aviso);
@@ -140,6 +164,7 @@ function desenhar() {
       ctx.fillRect(s.x - lado / 2, s.y - lado / 2, lado, lado);
       if (++n > 4000) break;
     }
+    if (t.alvo) desenharAlvo(vista, w, h, escala);
     if (t.seta) desenharSeta(vista, w, h, escala);
   }
   const a = areas(t.grade, t.pedacos);
@@ -149,9 +174,44 @@ function desenhar() {
     `Rastreio: <b>${t.status === "NORMAL" ? "ok" : t.status === "LIMITED" ? "fraco" : t.status}</b>${t.motivo && t.status !== "NORMAL" ? ` (${t.motivo})` : ""}` +
     ` · ${Math.round(quadrosPorSegundo(t.tempos))} quadros/s · ${seg} s · perdeu ${t.perdas}x<br>` +
     `Cômodo: ${t.caixa ? `${m2(t.caixa.area)} m² de chão` : "achando as paredes"} · olhado ${Math.round(fracaoOlhada(t.bussola) * 100)}%<br>` +
+    `Alvos feitos: ${t.alvosFeitos}${t.completo ? " · cômodo completo" : ""}<br>` +
     `Verde: parede ${m2(a.parede)} m² · chão ${m2(a.chao)} m² · teto ${m2(a.teto)} m²` +
     (t.medida != null ? `<br>Medida tocada: <b>${Math.round(t.medida * 100)} cm</b>` : "") +
     (t.partida ? `<br>Distância do ponto de partida: <b>${Math.round((t.derivaAgora ?? 0) * 100)} cm</b>` : "");
+}
+
+// Círculo no chão onde ficar e quadro para onde apontar. Se o que importa
+// agora está fora da tela, uma seta aponta para ele.
+function desenharAlvo(vista, w, h, escala) {
+  const a = t.alvo;
+  const chao = t.caixa ? t.caixa.chao : a.pos.y - 1.4;
+  const aro = [];
+  for (let i = 0; i <= 24; i++) {
+    const ang = (i / 24) * 2 * Math.PI;
+    aro.push(projetar({ x: a.pos.x + Math.cos(ang) * 0.35, y: chao, z: a.pos.z + Math.sin(ang) * 0.35 }, t.projecao, vista, w, h));
+  }
+  if (aro.every(Boolean)) {
+    ctx.strokeStyle = "rgba(245, 200, 40, 0.95)";
+    ctx.lineWidth = 6 * escala;
+    ctx.beginPath();
+    aro.forEach((s, i) => (i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y)));
+    ctx.stroke();
+  }
+  const mira = { x: a.pos.x + a.dir.x * 1.5, y: a.pos.y + a.dir.y * 1.5, z: a.pos.z + a.dir.z * 1.5 };
+  const naTela = projetar(mira, t.projecao, vista, w, h);
+  if (a.etapa !== "ir" && naTela) {
+    const lado = 140 * escala;
+    ctx.strokeStyle = a.etapa === "mirando" ? "rgba(60, 220, 120, 0.95)" : "rgba(255, 255, 255, 0.95)";
+    ctx.lineWidth = 5 * escala;
+    ctx.strokeRect(naTela.x - lado / 2, naTela.y - lado / 2, lado, lado);
+  }
+  const foco = a.etapa === "ir" ? { x: a.pos.x, y: chao, z: a.pos.z } : mira;
+  const fp = projetar(foco, t.projecao, vista, w, h);
+  const dentroDaTela = fp && fp.x > 0 && fp.y > 0 && fp.x < w && fp.y < h;
+  if (!dentroDaTela) {
+    const p = t.pose.p;
+    t.seta = { alvo: { x: foco.x - p.x, y: foco.y - p.y, z: foco.z - p.z }, texto: "" };
+  }
 }
 
 function desenharSeta(vista, w, h, escala) {
@@ -176,7 +236,7 @@ function desenharSeta(vista, w, h, escala) {
   ctx.font = `${15 * escala}px system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.fillStyle = "#fff";
-  ctx.fillText(t.seta.texto, centro.x, centro.y + 110 * escala);
+  if (t.seta.texto) ctx.fillText(t.seta.texto, centro.x, centro.y + 110 * escala);
 }
 
 // ---------- botões ----------
@@ -194,6 +254,7 @@ $("partida").addEventListener("click", () => {
 });
 $("limpar").addEventListener("click", () => {
   t.grade = novaGrade(); t.bussola = novaBussola(); t.caixa = null; t.pedacos = []; t.ultimaCaixa = -1e9;
+  t.alvo = null; t.completo = false; t.alvosFeitos = 0;
 });
 tela.style.pointerEvents = "auto";
 tela.addEventListener("click", (ev) => {

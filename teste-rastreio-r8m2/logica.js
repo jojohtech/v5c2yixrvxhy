@@ -345,3 +345,80 @@ export function anguloDaSeta(alvoNaTela, centro, direcaoAtual, alvo) {
   while (d < -Math.PI) d += 2 * Math.PI;
   return d >= 0 ? 0 : Math.PI;
 }
+
+// ---------- próxima posição (29/12, forma escolhida depois da pesquisa) ----------
+// A pessoa grava livre; quando para de aparecer coisa nova, o sistema calcula
+// onde ficar e para onde apontar para fechar o que falta, e mostra um alvo no
+// chão ("fique aqui") e um quadro ("aponte para lá"). O alvo é uma zona, não um
+// ponto exato: qualquer quadro de dentro dela, apontando perto da direção,
+// serve. A conta é geométrica (cobertura e ângulo), roda no celular sem GPU.
+
+const RUMOS = 12;
+const ALTURAS_DO_OLHAR = [-60, -30, 0, 30, 60]; // graus: chão, meio, parede, meio, teto
+const COS_ABERTURA = Math.cos((30 * Math.PI) / 180); // cone de ~60° do quadro
+
+export const ZONA_DO_ALVO = 0.4; // metros
+export const MIRA_DO_ALVO = 20; // graus
+
+function direcaoDe(rumoGraus, alturaGraus) {
+  const r = (rumoGraus * Math.PI) / 180, a = (alturaGraus * Math.PI) / 180;
+  return { x: Math.cos(a) * Math.sin(r), y: Math.sin(a), z: -Math.cos(a) * Math.cos(r) };
+}
+
+// Quanto um quadro dessa posição e direção acrescentaria: pedaços que ainda
+// não estão verdes, dentro do cone, de frente, perto o bastante e vistos de um
+// ângulo novo (15° ou mais longe das vistas boas que o pedaço já tem).
+export function ganhoDaVista(grade, pedacos, pos, dir) {
+  let ganho = 0;
+  for (const p of pedacos) {
+    const vx = p.x - pos.x, vy = p.y - pos.y, vz = p.z - pos.z;
+    const d = Math.hypot(vx, vy, vz);
+    if (d < DISTANCIA_MINIMA || d > DISTANCIA_DETALHE) continue;
+    if ((vx * dir.x + vy * dir.y + vz * dir.z) / d < COS_ABERTURA) continue;
+    if (-(vx * p.n.x + vy * p.n.y + vz * p.n.z) / d < 0.25) continue;
+    const c = grade.cubos.get(chaveDe(p));
+    if (c && corDoCubo(c) === "verde") continue;
+    const nova = { x: -vx / d, y: -vy / d, z: -vz / d };
+    if (c && c.boas.some((b) => pontoInterno(b, nova) > COS_ENTRE_VISTAS)) continue;
+    ganho++;
+  }
+  return ganho;
+}
+
+// Melhor próxima posição: ganho dividido pelo caminho até lá (andar 2 m pesa
+// como metade do ganho). null quando nada mais vale a pena (cômodo completo).
+export function proximaPosicao(grade, pedacos, caixa, camera, { minimo = 12 } = {}) {
+  if (!caixa || !pedacos.length) return null;
+  // Conta de tamanho fixo, para não travar o celular em cômodo grande: até ~40
+  // posições e ~900 pedaços de amostra, qualquer que seja o tamanho.
+  const passo = Math.max(0.5, Math.sqrt(caixa.area / 40));
+  const salto = Math.max(3, Math.ceil(pedacos.length / 900));
+  const amostra = pedacos.filter((_, i) => i % salto === 0);
+  const pol = caixa.contorno;
+  const xs = pol.map((p) => p[0]), zs = pol.map((p) => p[1]);
+  const altura = Math.min(caixa.teto - 0.4, Math.max(caixa.chao + 1.1, camera.y));
+  let melhor = null;
+  for (let x = Math.min(...xs) + 0.3; x <= Math.max(...xs) - 0.3; x += passo)
+    for (let z = Math.min(...zs) + 0.3; z <= Math.max(...zs) - 0.3; z += passo) {
+      if (!dentro(pol, x, z)) continue;
+      const pos = { x, y: altura, z };
+      const caminho = Math.hypot(x - camera.x, z - camera.z);
+      for (let r = 0; r < RUMOS; r++)
+        for (const a of ALTURAS_DO_OLHAR) {
+          const dir = direcaoDe((r * 360) / RUMOS, a);
+          const ganho = ganhoDaVista(grade, amostra, pos, dir) * salto;
+          const nota = ganho / (1 + caminho / 4);
+          if (ganho >= minimo && (!melhor || nota > melhor.nota)) melhor = { pos, dir, ganho, nota };
+        }
+    }
+  return melhor;
+}
+
+// Onde a pessoa está em relação ao alvo.
+export function situacaoNoAlvo(alvo, pose) {
+  const longe = Math.hypot(pose.p.x - alvo.pos.x, pose.p.z - alvo.pos.z);
+  if (longe > ZONA_DO_ALVO) return { etapa: "ir", longe };
+  const f = frente(pose.q);
+  const graus = (Math.acos(Math.max(-1, Math.min(1, pontoInterno(f, alvo.dir)))) * 180) / Math.PI;
+  return { etapa: graus <= MIRA_DO_ALVO ? "mirando" : "apontar", longe, graus };
+}
