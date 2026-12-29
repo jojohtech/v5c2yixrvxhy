@@ -132,7 +132,11 @@ $("comecar").addEventListener("click", async () => {
   // iPhone: giroscópio e acelerômetro só com permissão pedida num toque.
   try { await window.DeviceMotionEvent?.requestPermission?.(); } catch {}
   try { await window.DeviceOrientationEvent?.requestPermission?.(); } catch {}
-  const XR8 = window.XR8 ?? (await new Promise((ok) => window.addEventListener("xrloaded", () => ok(window.XR8), { once: true })));
+  const XR8 = window.XR8 ?? (await Promise.race([
+    new Promise((ok) => window.addEventListener("xrloaded", () => ok(window.XR8), { once: true })),
+    new Promise((ok) => setTimeout(() => ok(null), 20000)),
+  ]));
+  if (!XR8) { mostrarErro("o motor de rastreio não carregou. Confira a internet e toque em Começar de novo."); return; }
   try {
     // Escala absoluta: metros de verdade (o motor calibra com o movimento).
     XR8.XrController.configure({ scale: "absolute", enableWorldPoints: true });
