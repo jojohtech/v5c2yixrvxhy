@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Entre Aqui · teste do rastreio</title>
+  <!-- Motor do 8th Wall (binário distribuído, versão fixa). -->
+  <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 15px/1.35 system-ui, -apple-system, sans-serif; overflow: hidden; }
+    [hidden] { display: none !important; }
+    #camera, #verde { position: fixed; inset: 0; width: 100%; height: 100%; }
+    #verde { pointer-events: none; }
+    #inicio { position: fixed; inset: 0; padding: 24px; background: #111; overflow: auto; }
+    #inicio button, .barra button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 14px; }
+    #comecar { width: 100%; background: #f2efe9; color: #111; margin-top: 12px; }
+    .painel { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; background: rgba(0,0,0,.6);
+      border-radius: 12px; padding: 8px 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .barra { position: fixed; left: 10px; right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+    .barra button { flex: 1; background: rgba(255,255,255,.9); color: #111; font-size: 13px; padding: 10px 6px; }
+    .barra button.ativo { background: #5fd38d; }
+    #ajuda { position: fixed; left: 50%; top: 45%; transform: translate(-50%,-50%); background: rgba(0,0,0,.7); padding: 8px 12px; border-radius: 10px; text-align: center; }
+    .marca { position: fixed; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px); right: 12px; opacity: .8; font-size: 11px; }
+    .erro { color: #ff8a7a; }
+  </style>
+</head>
+<body>
+  <section id="inicio">
+    <h2>Teste do rastreio</h2>
+    <p>Este teste mede se o celular consegue saber onde está dentro do cômodo só pela câmera, e pintar de verde o que já foi filmado.</p>
+    <ol>
+      <li>Fique num cômodo com luz. Toque em Começar e mexa o celular devagar de um lado para o outro, para ele se achar.</li>
+      <li>Ande pelo cômodo filmando paredes, chão e teto. O que ele já viu vai ficando verde.</li>
+      <li>Para conferir a medida: toque em <b>Medir</b>, depois toque num lado do batente da porta e no outro.</li>
+      <li>Para conferir se ele se perde: toque em <b>Ponto de partida</b>, dê a volta no cômodo e volte ao mesmo lugar.</li>
+      <li>No fim, tire um print da tela com os números.</li>
+    </ol>
+    <button id="comecar">Começar</button>
+    <p id="erro" class="erro" hidden></p>
+  </section>
+  <canvas id="camera"></canvas>
+  <canvas id="verde"></canvas>
+  <div id="painel" class="painel" hidden></div>
+  <div id="ajuda" hidden></div>
+  <div class="barra" id="barra" hidden>
+    <button id="medir" type="button">Medir</button>
+    <button id="partida" type="button">Ponto de partida</button>
+    <button id="limpar" type="button">Limpar verde</button>
+  </div>
+  <div class="marca" id="marca" hidden>Powered by 8th Wall</div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
